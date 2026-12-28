@@ -1,6 +1,6 @@
 name = "flagsandfaces"
-version = "1.0.0"
-defaultTargets = ["Kalai", "Planar", "Five", "Wider", "Rank", "Audit"]
+version = "1.1.0"
+defaultTargets = ["Kalai", "geometry", "Five", "extremal", "Six", "Wider", "Rank", "Audit"]
 
 [[require]]
 name = "mathlib"
@@ -12,12 +12,20 @@ name = "Kalai"
 globs = ["Kalai.+"]
 
 [[lean_lib]]
-name = "Planar"
-globs = ["Planar.+"]
+name = "geometry"
+globs = ["geometry.+"]
 
 [[lean_lib]]
 name = "Five"
 globs = ["Five.+"]
+
+[[lean_lib]]
+name = "extremal"
+globs = ["extremal.+"]
+
+[[lean_lib]]
+name = "Six"
+globs = ["Six.+"]
 
 [[lean_lib]]
 name = "Wider"

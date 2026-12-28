@@ -48,7 +48,7 @@ def six(P):
     assert 2 * (ex + 3 * W) == 6 * (ff[0, 2] + ff[3, 5]) - 3 * I + X - 12 * (f[1] - f[0] + f[3])
     # vertices of all cells H/e
     assert 2 * P.f(1, 2, 5) == 4 * ff[0, 2] - 2 * A + S
-    # inequality (5), its dual, and the planar count (6)
+    # the inequality f_03 <= 4 f_02, its dual, and the planar count of Lemma 11
     assert ff[0, 3] <= 4 * ff[0, 2] and ff[2, 5] <= 4 * ff[3, 5]
     r = random.Random(2)
     for _ in range(3):
@@ -59,8 +59,20 @@ def six(P):
             for v in R:
                 s += max(0, sum(v in T for T in m) - 1)
         assert s <= 6 * sum(d[T] for T in U)
-    K = sum(p[T] * d[T] for T in p if p[T] > 3 and d[T] > 4)
-    assert K <= 60 * f[2] + 140400 * f[3]
+    # Lemma 12 with the intermediate steps, and the inequalities of Lemma 13 with their exact errors
+    v3 = {R: sum(len(X) == 1 and X < R for X in L[0]) for R in L[3]}
+    for R in L[3]:
+        assert sum(max(0, p[T] - 6) for T in L[2] if T < R) <= v3[R]
+    G = sum(v3[R] for R in L[3] if q[R] > 3)
+    D0 = sum(d[T] for T in p if p[T] > 3)
+    g = sum((p[T] - 3) * (d[T] - 4) for T in p)
+    U = sum(p[T] for T in p if p[T] > 3 and d[T] == 4)
+    waste = sum(p[T] * (d[T] - 4) for T in p if p[T] > 3)
+    assert 20 * ff[0, 2] - 120 * f[2] <= 5 * ff[0, 3] - G and sum(dR[R] for R in q if q[R] > 3) <= 2 * G <= 240 * f[2]
+    assert D0 <= 240 * f[3] and waste <= 6 * D0 + 12 * f[2] and g <= waste
+    assert A + 12 * f[2] == 3 * I + 4 * ff[0, 2] + g and 0 <= X <= 3 * g
+    assert I - 12 * f[2] <= 4 * ff[0, 2] <= I + g + 36 * f[2] + 4 * f[3]
+    assert 4 * ff[0, 2] - 4 * U <= 4 * waste + 12 * f[2] and 6 * ff[1, 4] <= S
     print("six   %-42s F=%6d N=%5d F/N=%.2f" % (P.name, F, N, F / N))
 
 

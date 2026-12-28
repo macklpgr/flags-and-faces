@@ -31,23 +31,43 @@ for t in range(0, 6):
     # both corners at the marked side cut means that both neighbours of side 0 are new
     assert not [a for a, b in pairs if 1 in a and L - 1 in a]
 
-# 3. a facet has corners 0..3 and marked edges 01, 23
-good = [c for r in range(5) for c in itertools.combinations(range(4), r)
-        if not {0, 1} <= set(c) and not {2, 3} <= set(c)
-        and all(set(c) & set(f) for f in itertools.combinations(range(4), 3))]
-assert all(len({0, 1} & set(c)) == 1 and len({2, 3} & set(c)) == 1 for c in good) and len(good) == 4
+# 3. The contradiction. Three facets 0, 1, 2 at a marked edge T_0. In facet z the corners are the
+# ends 'a', 'b' of T_0 and, for each other facet w, the third corner of the polygon common to z and w.
+found = 0
+for a, b in itertools.product(range(3), repeat=2):            # the facet in which each end is cut off
+    if a == b:
+        continue                                              # excluded by the polygon test
+    for third in itertools.product((0, 1), repeat=6):
+        c = dict(zip(itertools.permutations(range(3), 2), third))
+        cut = lambda z: (a == z) + (b == z)
+        # the common polygon has the same number of sides in both descriptions, and at most five
+        if all(cut(z) + c[z, w] == cut(w) + c[w, z] <= 2 for z, w in itertools.combinations(range(3), 2)):
+            z = 3 - a - b
+            assert all(c[z, w] for w in range(3) if w != z)   # both ends of the opposite edge are cut off
+            found += 1
+print("assignments at a marked edge", found)
 
-# 4. constants, as multiples of M = f_2 + f_3
-KK = 60 + 140400
-assert 5 * 520 == 2600 and 4 * (59 + 520) + 24 == 2340 and 5 * 12 == 60 and 5 * 6 * 2 * 2340 == 140400
-E = 48 + (Q(27, 20) + Q(3, 2)) * KK
-s = 8 * E
-u = Q(27, 5) * KK + 198
-yz = 90 + 5 * KK + Q(2, 3) * E + 2 * s + 216
-b = s + 72 + u + yz
-print("excess", E, " sides", s, " unmatched", u, " remaining", yz, " total", b)
-assert E == 400359 and b <= 12 * 10 ** 6
-total = 2 * 480 * 12 * 10 ** 6 * sum(144 ** j for j in range(6))
-print("constant", total, "%.3e" % total)
-assert total < 10 ** 21
+# 4. constants, as multiples of N
+B1, B2 = 120, 240                                             # G, and the sum of d_T over p_T > 3
+waste = 6 * B2 + 12
+L4 = waste + 52                                               # 4 f_02 <= I + L4
+U4 = 12 + 4 * waste + 12                                      # 4 U >= I - U4
+A = L4 + waste                                                # A <= 4 I + A
+X = 3 * waste
+S = 6 * A + X                                                 # S <= 15 I + S
+print("waste", waste, " 4f_02", L4, " 4U", U4, " A", A, " X", X, " S", S)
+assert (waste, L4, A, X, S) == (1452, 1504, 2956, 4356, 22092) and U4 <= 5840 and S // 3 == 7364
+E = Q(3, 4) * 2 * L4 + Q(X, 2)
+assert E == 4434
+s, a, g = 8 * 4440, 36, 72
+n = Q(L4, 2) + 2 * A + Q(X, 2)
+u = n + 4 * 5840 + 2 * g
+yz = S // 3 + 5 * 5840 + 2 * g + s + 6 * a
+total = s + a + g + u + yz
+print("excess", E, " sides", s, " vertices", n, " unmatched", u, " remaining", yz, " total", total)
+assert n == 8842 and total == 140418 <= 150000
+# a cell with b >= 1 defects has at most 12 + 8b <= 20b vertices and 24 flags of P per vertex
+C = 2 * 24 * 20 * 150000 * sum(144 ** j for j in range(5))
+print("constant", C)
+assert C == 62350352784000000 < 10 ** 17
 print("cells: all passed")

@@ -1,6 +1,7 @@
-"""Theorem 3: the linear system (4) has only the zero solution. Tested on five-polytopes with
-all polygons selected, for a triangulation of every polygon from one vertex. A full column rank
-modulo a prime implies the same over the rationals. Also f_2(U) <= 4 f_1(U) on random selections."""
+"""Lemma 9: the linear map that takes the forms c_ij to the left sides of the equations there is
+onto. We test the equivalent statement that its transpose has full column rank, on five-polytopes
+with a triangulation of every polygon from one vertex. A full rank modulo a prime implies the same
+over the rationals. Also f_2(U) <= 4 f_1(U) on random selections."""
 import random
 from polytopes import *
 q = (1 << 61) - 1

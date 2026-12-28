@@ -1,5 +1,5 @@
 import Five.Band
-import Planar.Figure
+import geometry.Figure
 
 /-! Summing the same cut over both graph decompositions. -/
 noncomputable section

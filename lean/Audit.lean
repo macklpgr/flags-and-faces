@@ -1,6 +1,8 @@
 import Five.Intrinsic
 import Wider.Main
 import Rank.Main
+import Six.Final
+import extremal.CheckSix
 #print Barany.PolygonSet
 #check @Barany.five_intrinsic
 #print Kalai.Hull.ProperFlags
@@ -35,3 +37,96 @@ import Rank.Main
 #print axioms SignBound.single_rank
 #print axioms Barany.single_rank_intrinsic
 #print axioms Barany.sign_power
+
+/-! Dimension six. `SixFlags.six_of_configuration` is the main statement:
+the linear bound for every six-polytope, assuming `Cubic.ConfigurationBound`
+(f₂ ≤ 4 f₁ for every five-polytope, the case of Theorem 3 with all polygons).
+`SixFlags.six_residual` and `SixFlags.six_intrinsic` have no extra hypotheses. -/
+#print SixFlags.Cubic.ConfigurationBound
+#print SixFlags.PolygonInequality
+#print SixFlags.countRank
+#print Kalai.Exposed.IsFace
+#print Kalai.Exposed.rank
+#check @SixFlags.six_of_configuration
+#check @SixFlags.six_of_five
+#check @SixFlags.six_residual
+#print SixFlags.geometricBudget
+#check @SixFlags.six_of_counts
+#print axioms SixFlags.six_of_configuration
+#print axioms SixFlags.six_of_five
+#print axioms SixFlags.linear_of_five
+#print axioms SixFlags.Cubic.polygon_of_configuration
+#print Six.constant
+#print Kalai.Hull.ordinaryCount
+#print Kalai.Hull.ProperFlags
+#print SixFlags.Incidences
+#check @SixFlags.six_intrinsic
+#print SixFlags.Local.Exact
+#print SixFlags.Local.need
+#print SixFlags.Local.budget
+#check @SixFlags.Local.residual
+#print SixFlags.PolygonInequality
+#check @SixFlags.six_of_five
+#print SixFlags.CubicSurjectivity
+#print SixFlags.Cubic.Frame.coeffs
+#check @SixFlags.six_of_cubics
+#print axioms Six.Table.pressure
+#print axioms Six.Table.discard
+#print axioms Six.Table.costs
+#print axioms Six.profile
+#print axioms Six.Totals.excess
+#print axioms Six.Totals.triangles
+#print axioms Six.Totals.orders
+#print axioms SixFlags.Sweep.cone_test
+#print axioms SixFlags.interval_euler
+#print axioms SixFlags.euler_above
+#print axioms SixFlags.euler_below
+#print axioms SixFlags.Local.slice_euler
+#print axioms SixFlags.chain_eq
+#print axioms SixFlags.mass_euler
+#print axioms SixFlags.cells_eq
+#print axioms SixFlags.lengths_eq
+#print axioms SixFlags.Local.totalP
+#print axioms SixFlags.Local.totalQ
+#print axioms SixFlags.Local.totalDelta
+#print axioms SixFlags.Local.total_adj
+#print axioms SixFlags.Local.total_excessQ
+#print axioms SixFlags.Local.matchLoss
+#print axioms SixFlags.Local.winner_kept
+#print axioms SixFlags.Local.exact_of_zero
+#print axioms SixFlags.Local.exceptional_size
+#print axioms SixFlags.Local.cell_flags
+#print axioms SixFlags.Local.either_exceptional_flags
+#print axioms SixFlags.Local.total_cost_sharp
+#print axioms SixFlags.Local.exactCounts
+#print axioms SixFlags.Local.noDouble
+#print axioms SixFlags.Local.obstruction
+#print axioms SixFlags.Local.within_five
+#print axioms SixFlags.figure_count
+#print axioms SixFlags.from_five
+#print axioms SixFlags.Fan.columns
+#print axioms SixFlags.Fan.triangles
+#print axioms SixFlags.Cubic.channels
+#print axioms SixFlags.Cubic.Frame.onto
+#print axioms SixFlags.Cubic.Frame.readout_rank
+#print axioms SixFlags.Fan.frame_rank
+#print axioms SixFlags.polygons_of_cubics
+#print axioms SixFlags.six_of_cubics
+#print axioms SixFlags.Local.residual
+#print SixFlags.Cubic.ConfigurationBound
+#print SixFlags.geometricBudget
+#check @SixFlags.six_residual
+#check @SixFlags.six_of_counts
+#check @SixFlags.six_of_configuration
+#print axioms SixFlags.Cubic.zeros
+#print axioms SixFlags.Cubic.faceIso
+#print axioms SixFlags.Cubic.rank_preserved
+#print axioms SixFlags.Cubic.polygon_of_configuration
+#print axioms SixFlags.ShadowCount.defect
+#print axioms SixFlags.ShadowCount.sparse_excess
+#print axioms SixFlags.ShadowCount.bounded_degree
+#print axioms SixFlags.ShadowCount.shadow_of_tests
+#print axioms SixFlags.linear_of_tests
+#print axioms SixFlags.six_residual
+#print axioms SixFlags.six_of_counts
+#print axioms SixFlags.six_of_configuration

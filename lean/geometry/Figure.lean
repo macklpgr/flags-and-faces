@@ -1,4 +1,4 @@
-import Planar.Corners
+import geometry.Corners
 import Five.Sparse
 import Five.Mids
 import Kalai.RealSupport

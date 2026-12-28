@@ -67,6 +67,21 @@ polygon of length 5 possible pairs of new sides 2
 polygon of length 6 possible pairs of new sides 0
 polygon of length 7 possible pairs of new sides 0
 polygon of length 8 possible pairs of new sides 0
-excess 400359  sides 3202872  unmatched 758682  remaining 7375256  total 11336882
-constant 718276064083200000000 7.183e+20
+assignments at a marked edge 12
+waste 1452  4f_02 1504  4U 5832  A 2956  X 4356  S 22092
+excess 4434  sides 35520  vertices 8842  unmatched 32346  remaining 72444  total 140418
+constant 62350352784000000
 cells: all passed
+simplex5                                 vertices  6  link rays with carrier of dimension three   0, four   0
+C(7,5)                                   vertices  7  link rays with carrier of dimension three   0, four   0
+4-gon * 5-gon                            vertices  9  link rays with carrier of dimension three   0, four   0
+cube3 * simplex1                         vertices 10  link rays with carrier of dimension three   2, four   0
+pyramid over cross4                      vertices  9  link rays with carrier of dimension three   0, four   2
+pyramid over cube4                       vertices 17  link rays with carrier of dimension three   8, four   2
+pyramid over 4-gon x 5-gon               vertices 21  link rays with carrier of dimension three  22, four   8
+cross4 x simplex1                        vertices 16  link rays with carrier of dimension three   0, four   4
+C(6,4) x simplex1                        vertices 12  link rays with carrier of dimension three   0, four   0
+4-gon * simplex1 x simplex1              vertices 12  link rays with carrier of dimension three   2, four   0
+random(d=5,10 points in 0..1,seed 3)     vertices 10  link rays with carrier of dimension three   2, four   0
+random(d=5,12 points in 0..1,seed 5)     vertices 11  link rays with carrier of dimension three   2, four   2
+positivity: all passed

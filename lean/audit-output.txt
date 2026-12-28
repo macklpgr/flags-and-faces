@@ -79,3 +79,240 @@ fun r => 4 * r.factorial
 'SignBound.single_rank' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Barany.single_rank_intrinsic' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Barany.sign_power' depends on axioms: [propext, Classical.choice, Quot.sound]
+def SixFlags.Cubic.ConfigurationBound : Prop :=
+∀ {I E : Type} [inst : Fintype I] [inst_1 : AddCommGroup E] [inst_2 : Module ℝ E] [FiniteDimensional ℝ E] (v : I → E)
+  (h : E →ₗ[ℝ] ℝ),
+  (∀ (i : I), h (v i) = 1) →
+    (∀ (i : I), Kalai.Exposed.IsFace v {i}) →
+      Module.finrank ℝ ↥(Submodule.span ℝ (Set.range v)) = 6 →
+        {x | Kalai.Exposed.rank v x = 3}.card ≤ 4 * {x | Kalai.Exposed.rank v x = 2}.card
+def SixFlags.PolygonInequality : Prop :=
+∀ {M : Type} [inst : Lattice M] [inst_1 : BoundedOrder M] [inst_2 : Fintype M] {j : Kalai.Grading M 6} {W : Type}
+  [inst_3 : AddCommGroup W] [inst_4 : Module ℝ W] [FiniteDimensional ℝ W] (a : j.Realization W),
+  SixFlags.countRank j 3 ≤ 4 * SixFlags.countRank j 2
+def SixFlags.countRank : {M : Type} →
+  [inst : Lattice M] → [inst_1 : BoundedOrder M] → [Fintype M] → Kalai.Grading M 6 → ℕ → ℕ :=
+fun {M} [Lattice M] [BoundedOrder M] [Fintype M] j i => {x | j.rk x = i}.card
+def Kalai.Exposed.IsFace : {ι E : Type} → [inst : AddCommGroup E] → [Module ℝ E] → (ι → E) → Set ι → Prop :=
+fun {ι E} [AddCommGroup E] [Module ℝ E] v S => ∃ f, (∀ (i : ι), 0 ≤ f (v i)) ∧ ∀ (i : ι), i ∈ S ↔ f (v i) = 0
+def Kalai.Exposed.rank : {ι E : Type} →
+  [inst : AddCommGroup E] → [inst_1 : Module ℝ E] → (v : ι → E) → Kalai.Exposed.Face v → ℕ :=
+fun {ι E} [AddCommGroup E] [Module ℝ E] v S => Module.finrank ℝ ↥(Kalai.Exposed.space v S)
+@SixFlags.six_of_configuration : ∀ {V : Type} [inst : NormedAddCommGroup V] [inst_1 : NormedSpace ℝ V]
+  [FiniteDimensional ℝ V],
+  SixFlags.Cubic.ConfigurationBound →
+    ∀ {P : Set V},
+      (∃ W, P = (convexHull ℝ) ↑W) →
+        Module.finrank ℝ ↥(affineSpan ℝ P).direction = 6 →
+          Nat.card (Kalai.Hull.ProperFlags P 6) ≤ Six.constant * Kalai.Hull.ordinaryCount P
+@SixFlags.six_of_five : ∀ {V : Type} [inst : NormedAddCommGroup V] [inst_1 : NormedSpace ℝ V] [FiniteDimensional ℝ V],
+  SixFlags.PolygonInequality →
+    ∀ {P : Set V},
+      (∃ W, P = (convexHull ℝ) ↑W) →
+        Module.finrank ℝ ↥(affineSpan ℝ P).direction = 6 →
+          Nat.card (Kalai.Hull.ProperFlags P 6) ≤ Six.constant * Kalai.Hull.ordinaryCount P
+@SixFlags.six_residual : ∀ {V : Type} [inst : NormedAddCommGroup V] [inst_1 : NormedSpace ℝ V] [FiniteDimensional ℝ V]
+  {P : Set V},
+  (∃ W, P = (convexHull ℝ) ↑W) →
+    Module.finrank ℝ ↥(affineSpan ℝ P).direction = 6 →
+      Nat.card (Kalai.Hull.ProperFlags P 6) ≤ Six.constant * SixFlags.geometricBudget P
+def SixFlags.geometricBudget : {V : Type} → [inst : NormedAddCommGroup V] → [NormedSpace ℝ V] → Set V → ℕ :=
+fun {V} [NormedAddCommGroup V] [NormedSpace ℝ V] P =>
+  max (Kalai.Hull.ordinaryCount P)
+    (max (SixFlags.fc P 2 + (SixFlags.ic P 0 3 - 4 * SixFlags.ic P 0 2 + 5) / 6)
+      (SixFlags.fc P 3 + (SixFlags.ic P 2 5 - 4 * SixFlags.ic P 3 5 + 5) / 6))
+@SixFlags.six_of_counts : ∀ {V : Type} [inst : NormedAddCommGroup V] [inst_1 : NormedSpace ℝ V] [FiniteDimensional ℝ V]
+  {P : Set V},
+  (∃ W, P = (convexHull ℝ) ↑W) →
+    Module.finrank ℝ ↥(affineSpan ℝ P).direction = 6 →
+      SixFlags.ic P 0 3 + 6 * SixFlags.fc P 2 ≤ 4 * SixFlags.ic P 0 2 + 6 * Kalai.Hull.ordinaryCount P →
+        SixFlags.ic P 2 5 + 6 * SixFlags.fc P 3 ≤ 4 * SixFlags.ic P 3 5 + 6 * Kalai.Hull.ordinaryCount P →
+          Nat.card (Kalai.Hull.ProperFlags P 6) ≤ Six.constant * Kalai.Hull.ordinaryCount P
+'SixFlags.six_of_configuration' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixFlags.six_of_five' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixFlags.linear_of_five' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixFlags.Cubic.polygon_of_configuration' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Six.constant : ℕ :=
+8978450801040000000
+def Kalai.Hull.ordinaryCount : {E : Type} → [inst : NormedAddCommGroup E] → [NormedSpace ℝ E] → Set E → ℕ :=
+fun {E} [NormedAddCommGroup E] [NormedSpace ℝ E] P => Nat.card { S // S.Nonempty ∧ Convex ℝ S ∧ IsExtreme ℝ P S }
+def Kalai.Hull.ProperFlags : {E : Type} → [inst : NormedAddCommGroup E] → [NormedSpace ℝ E] → Set E → ℕ → Type :=
+fun {E} [NormedAddCommGroup E] [NormedSpace ℝ E] P d =>
+  { C //
+    StrictMono C ∧
+      ∀ (i : Fin d),
+        (C i).Nonempty ∧
+          C i ⊂ P ∧ Convex ℝ (C i) ∧ IsExtreme ℝ P (C i) ∧ Module.finrank ℝ ↥(affineSpan ℝ (C i)).direction = ↑i }
+def SixFlags.Incidences : {V : Type} → [inst : NormedAddCommGroup V] → [NormedSpace ℝ V] → Set V → Type :=
+fun {V} [NormedAddCommGroup V] [NormedSpace ℝ V] P => { z // ↑z.1 ⊆ ↑z.2 }
+@SixFlags.six_intrinsic : ∀ {V : Type} [inst : NormedAddCommGroup V] [inst_1 : NormedSpace ℝ V] [FiniteDimensional ℝ V]
+  {P : Set V},
+  (∃ W, P = (convexHull ℝ) ↑W) →
+    Module.finrank ℝ ↥(affineSpan ℝ P).direction = 6 →
+      Nat.card (Kalai.Hull.ProperFlags P 6) ≤ 144 * Nat.card (SixFlags.Incidences P)
+structure SixFlags.Local.Exact {L : Type} [Lattice L] [BoundedOrder L] [Fintype L] (g : Kalai.Grading L 7) (e h : L) :
+  Prop
+number of parameters: 7
+fields:
+  SixFlags.Local.Exact.euler : (SixFlags.Local.slice g e 3 h).card + (SixFlags.Local.slice g e 5 h).card =
+      (SixFlags.Local.slice g e 4 h).card + 2
+  SixFlags.Local.Exact.tri : ∀ z ∈ SixFlags.Local.slice g e 5 h, (SixFlags.Local.slice g e 4 z).card = 3
+  SixFlags.Local.Exact.independent : ∀ r ∈ SixFlags.Local.slice g e 4 h,
+      (Finset.filter (SixFlags.Local.P g) (SixFlags.Local.slice g e 3 r)).card ≤ 1
+  SixFlags.Local.Exact.perfect : ∀ t ∈ SixFlags.Local.slice g e 3 h,
+      ¬SixFlags.Local.P g t → (Finset.filter (SixFlags.Local.Q g) (SixFlags.Local.slice g t 4 h)).card = 1
+  SixFlags.Local.Exact.covered : ∀ z ∈ SixFlags.Local.slice g e 5 h,
+      (Finset.filter (SixFlags.Local.P g) (SixFlags.Local.slice g e 3 z)).Nonempty ∨ SixFlags.Local.cut g e z
+  SixFlags.Local.Exact.opposite : ∀ t ∈ SixFlags.Local.slice g e 3 h,
+      SixFlags.Local.P g t → ∃ z ∈ SixFlags.Local.slice g t 5 h, SixFlags.Local.cut g e z
+constructor:
+  SixFlags.Local.Exact.mk {L : Type} [Lattice L] [BoundedOrder L] [Fintype L] {g : Kalai.Grading L 7} {e h : L}
+    (euler :
+      (SixFlags.Local.slice g e 3 h).card + (SixFlags.Local.slice g e 5 h).card =
+        (SixFlags.Local.slice g e 4 h).card + 2)
+    (tri : ∀ z ∈ SixFlags.Local.slice g e 5 h, (SixFlags.Local.slice g e 4 z).card = 3)
+    (independent :
+      ∀ r ∈ SixFlags.Local.slice g e 4 h, (Finset.filter (SixFlags.Local.P g) (SixFlags.Local.slice g e 3 r)).card ≤ 1)
+    (perfect :
+      ∀ t ∈ SixFlags.Local.slice g e 3 h,
+        ¬SixFlags.Local.P g t → (Finset.filter (SixFlags.Local.Q g) (SixFlags.Local.slice g t 4 h)).card = 1)
+    (covered :
+      ∀ z ∈ SixFlags.Local.slice g e 5 h,
+        (Finset.filter (SixFlags.Local.P g) (SixFlags.Local.slice g e 3 z)).Nonempty ∨ SixFlags.Local.cut g e z)
+    (opposite :
+      ∀ t ∈ SixFlags.Local.slice g e 3 h,
+        SixFlags.Local.P g t → ∃ z ∈ SixFlags.Local.slice g t 5 h, SixFlags.Local.cut g e z) :
+    SixFlags.Local.Exact g e h
+def SixFlags.Local.need : {L : Type} →
+  [inst : Lattice L] → [inst_1 : BoundedOrder L] → [Fintype L] → Kalai.Grading L 7 → ℕ :=
+fun {L} [Lattice L] [BoundedOrder L] [Fintype L] g =>
+  (SixFlags.polyTable g).faces.card + ((SixFlags.polyTable g).H - 4 * (SixFlags.polyTable g).L + 5) / 6
+def SixFlags.Local.budget : {L : Type} →
+  [inst : Lattice L] → [inst_1 : BoundedOrder L] → [Fintype L] → Kalai.Grading L 7 → ℕ :=
+fun {L} [Lattice L] [BoundedOrder L] [Fintype L] g =>
+  max (Fintype.card L - 1) (max (SixFlags.Local.need g) (SixFlags.Local.need g.dual))
+@SixFlags.Local.residual : ∀ {L : Type} [inst : Lattice L] [inst_1 : BoundedOrder L] [inst_2 : Fintype L]
+  {g : Kalai.Grading L 7} {E : Type} [inst_3 : AddCommGroup E] [inst_4 : Module ℝ E] [FiniteDimensional ℝ E]
+  (r : g.Realization E), g.flags ≤ Six.constant * SixFlags.Local.budget g
+def SixFlags.PolygonInequality : Prop :=
+∀ {M : Type} [inst : Lattice M] [inst_1 : BoundedOrder M] [inst_2 : Fintype M] {j : Kalai.Grading M 6} {W : Type}
+  [inst_3 : AddCommGroup W] [inst_4 : Module ℝ W] [FiniteDimensional ℝ W] (a : j.Realization W),
+  SixFlags.countRank j 3 ≤ 4 * SixFlags.countRank j 2
+@SixFlags.six_of_five : ∀ {V : Type} [inst : NormedAddCommGroup V] [inst_1 : NormedSpace ℝ V] [FiniteDimensional ℝ V],
+  SixFlags.PolygonInequality →
+    ∀ {P : Set V},
+      (∃ W, P = (convexHull ℝ) ↑W) →
+        Module.finrank ℝ ↥(affineSpan ℝ P).direction = 6 →
+          Nat.card (Kalai.Hull.ProperFlags P 6) ≤ Six.constant * Kalai.Hull.ordinaryCount P
+def SixFlags.CubicSurjectivity : Prop :=
+∀ {L : Type} [inst : Lattice L] [inst_1 : BoundedOrder L] [inst_2 : Fintype L] {g : Kalai.Grading L 6} {W : Type}
+  [inst_3 : AddCommGroup W] [inst_4 : Module ℝ W] [FiniteDimensional ℝ W] (r : g.Realization W),
+  (SixFlags.Fan.frame g).coeffs r
+def SixFlags.Cubic.Frame.coeffs : {L : Type} →
+  [inst : Lattice L] →
+    [inst_1 : BoundedOrder L] →
+      {g : Kalai.Grading L 6} →
+        {E : Type} →
+          [inst_2 : AddCommGroup E] → [inst_3 : Module ℝ E] → SixFlags.Cubic.Frame g → g.Realization E → Prop :=
+fun {L} [Lattice L] [BoundedOrder L] {g} {E} [AddCommGroup E] [Module ℝ E] s r =>
+  ∀ (w : s.T → ℝ),
+    ∃ u l,
+      (∀ (x : L), g.rk x = 1 → (u x) (SixFlags.Cubic.point r x) = 0) ∧
+        (∀ (a : s.I),
+            (l a) (SixFlags.Cubic.point r (s.a a)) + (u (s.a a)) (SixFlags.Cubic.point r (s.b a)) = 0 ∧
+              (l a) (SixFlags.Cubic.point r (s.b a)) + (u (s.b a)) (SixFlags.Cubic.point r (s.a a)) = 0) ∧
+          ∀ (t : s.T),
+            (l (s.e t)) (SixFlags.Cubic.point r (s.k t)) + (l (s.f t)) (SixFlags.Cubic.point r (s.i t)) +
+                (l (s.d t)) (SixFlags.Cubic.point r (s.j t)) =
+              w t
+SixFlags.six_of_cubics : SixFlags.CubicSurjectivity →
+  ∀ {V : Type} [inst : NormedAddCommGroup V] [inst_1 : NormedSpace ℝ V] [FiniteDimensional ℝ V] {P : Set V},
+    (∃ W, P = (convexHull ℝ) ↑W) →
+      Module.finrank ℝ ↥(affineSpan ℝ P).direction = 6 →
+        Nat.card (Kalai.Hull.ProperFlags P 6) ≤ 8978450801040000000 * Kalai.Hull.ordinaryCount P
+'Six.Table.pressure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.Table.discard' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.Table.costs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.profile' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.Totals.excess' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.Totals.triangles' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.Totals.orders' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixFlags.Sweep.cone_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixFlags.interval_euler' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixFlags.euler_above' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixFlags.euler_below' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixFlags.Local.slice_euler' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixFlags.chain_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixFlags.mass_euler' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixFlags.cells_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixFlags.lengths_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixFlags.Local.totalP' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixFlags.Local.totalQ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixFlags.Local.totalDelta' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixFlags.Local.total_adj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixFlags.Local.total_excessQ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixFlags.Local.matchLoss' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixFlags.Local.winner_kept' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixFlags.Local.exact_of_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixFlags.Local.exceptional_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixFlags.Local.cell_flags' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixFlags.Local.either_exceptional_flags' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixFlags.Local.total_cost_sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixFlags.Local.exactCounts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixFlags.Local.noDouble' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixFlags.Local.obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixFlags.Local.within_five' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixFlags.figure_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixFlags.from_five' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixFlags.Fan.columns' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixFlags.Fan.triangles' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixFlags.Cubic.channels' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixFlags.Cubic.Frame.onto' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixFlags.Cubic.Frame.readout_rank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixFlags.Fan.frame_rank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixFlags.polygons_of_cubics' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixFlags.six_of_cubics' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixFlags.Local.residual' depends on axioms: [propext, Classical.choice, Quot.sound]
+def SixFlags.Cubic.ConfigurationBound : Prop :=
+∀ {I E : Type} [inst : Fintype I] [inst_1 : AddCommGroup E] [inst_2 : Module ℝ E] [FiniteDimensional ℝ E] (v : I → E)
+  (h : E →ₗ[ℝ] ℝ),
+  (∀ (i : I), h (v i) = 1) →
+    (∀ (i : I), Kalai.Exposed.IsFace v {i}) →
+      Module.finrank ℝ ↥(Submodule.span ℝ (Set.range v)) = 6 →
+        {x | Kalai.Exposed.rank v x = 3}.card ≤ 4 * {x | Kalai.Exposed.rank v x = 2}.card
+def SixFlags.geometricBudget : {V : Type} → [inst : NormedAddCommGroup V] → [NormedSpace ℝ V] → Set V → ℕ :=
+fun {V} [NormedAddCommGroup V] [NormedSpace ℝ V] P =>
+  max (Kalai.Hull.ordinaryCount P)
+    (max (SixFlags.fc P 2 + (SixFlags.ic P 0 3 - 4 * SixFlags.ic P 0 2 + 5) / 6)
+      (SixFlags.fc P 3 + (SixFlags.ic P 2 5 - 4 * SixFlags.ic P 3 5 + 5) / 6))
+@SixFlags.six_residual : ∀ {V : Type} [inst : NormedAddCommGroup V] [inst_1 : NormedSpace ℝ V] [FiniteDimensional ℝ V]
+  {P : Set V},
+  (∃ W, P = (convexHull ℝ) ↑W) →
+    Module.finrank ℝ ↥(affineSpan ℝ P).direction = 6 →
+      Nat.card (Kalai.Hull.ProperFlags P 6) ≤ Six.constant * SixFlags.geometricBudget P
+@SixFlags.six_of_counts : ∀ {V : Type} [inst : NormedAddCommGroup V] [inst_1 : NormedSpace ℝ V] [FiniteDimensional ℝ V]
+  {P : Set V},
+  (∃ W, P = (convexHull ℝ) ↑W) →
+    Module.finrank ℝ ↥(affineSpan ℝ P).direction = 6 →
+      SixFlags.ic P 0 3 + 6 * SixFlags.fc P 2 ≤ 4 * SixFlags.ic P 0 2 + 6 * Kalai.Hull.ordinaryCount P →
+        SixFlags.ic P 2 5 + 6 * SixFlags.fc P 3 ≤ 4 * SixFlags.ic P 3 5 + 6 * Kalai.Hull.ordinaryCount P →
+          Nat.card (Kalai.Hull.ProperFlags P 6) ≤ Six.constant * Kalai.Hull.ordinaryCount P
+@SixFlags.six_of_configuration : ∀ {V : Type} [inst : NormedAddCommGroup V] [inst_1 : NormedSpace ℝ V]
+  [FiniteDimensional ℝ V],
+  SixFlags.Cubic.ConfigurationBound →
+    ∀ {P : Set V},
+      (∃ W, P = (convexHull ℝ) ↑W) →
+        Module.finrank ℝ ↥(affineSpan ℝ P).direction = 6 →
+          Nat.card (Kalai.Hull.ProperFlags P 6) ≤ Six.constant * Kalai.Hull.ordinaryCount P
+'SixFlags.Cubic.zeros' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixFlags.Cubic.faceIso' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixFlags.Cubic.rank_preserved' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixFlags.Cubic.polygon_of_configuration' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixFlags.ShadowCount.defect' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixFlags.ShadowCount.sparse_excess' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixFlags.ShadowCount.bounded_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixFlags.ShadowCount.shadow_of_tests' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixFlags.linear_of_tests' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixFlags.six_residual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixFlags.six_of_counts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixFlags.six_of_configuration' depends on axioms: [propext, Classical.choice, Quot.sound]
