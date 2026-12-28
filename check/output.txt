@@ -1,0 +1,72 @@
+simplex5                                      polygons   20 edges   15 triangles   20 rank   20  largest selected ratio 1.333
+C(8,5)                                        polygons   52 edges   28 triangles   52 rank   52  largest selected ratio 1.857
+C(10,5)                                       polygons  100 edges   45 triangles  100 rank  100  largest selected ratio 2.222
+cube5                                         polygons   80 edges   80 triangles  160 rank  160  largest selected ratio 1.000
+5-gon x cube3                                 polygons   98 edges  100 triangles  204 rank  204  largest selected ratio 0.970
+6-gon * 5-gon                                 polygons   62 edges   41 triangles   67 rank   67  largest selected ratio 1.512
+7-gon * 7-gon                                 polygons  100 edges   63 triangles  108 rank  108  largest selected ratio 1.587
+4-gon x C(6,3)                                polygons   86 edges   72 triangles  140 rank  140  largest selected ratio 1.194
+cube3 * simplex1                              polygons   38 edges   29 triangles   44 rank   44  largest selected ratio 1.310
+C(7,4) x simplex1                             polygons   77 edges   49 triangles   98 rank   98  largest selected ratio 1.571
+6-gon x simplex3                              polygons   64 edges   60 triangles  112 rank  112  largest selected ratio 1.067
+random(d=5,10 points in 0..1,seed 3)          polygons   67 edges   38 triangles   69 rank   69  largest selected ratio 1.763
+random(d=5,11 points in 0..2,seed 4)          polygons   98 edges   48 triangles   99 rank   99  largest selected ratio 2.021
+random(d=5,11 points in 0..2,seed 5)          polygons   74 edges   40 triangles   75 rank   75  largest selected ratio 1.850
+random(d=5,10 points in 0..30,seed 6)         polygons   84 edges   41 triangles   84 rank   84  largest selected ratio 2.049
+stress: all passed
+five  simplex5                                   F=   720 N=   63 F/N=11.43 F/f2=36.00
+five  dual simplex5                              F=   720 N=   63 F/N=11.43 F/f2=36.00
+five  C(9,5)                                     F=  3600 N=  225 F/N=16.00 F/f2=48.65
+five  dual C(9,5)                                F=  3600 N=  225 F/N=16.00 F/f2=48.65
+five  cube3 x 4-gon                              F=  3840 N=  243 F/N=15.80 F/f2=48.00
+five  dual cube3 x 4-gon                         F=  3840 N=  243 F/N=15.80 F/f2=48.00
+five  6-gon * 6-gon                              F=  2880 N=  195 F/N=14.77 F/f2=38.92
+five  dual 6-gon * 6-gon                         F=  2880 N=  195 F/N=14.77 F/f2=38.92
+five  5-gon x C(6,3)                             F=  4800 N=  297 F/N=16.16 F/f2=45.28
+five  dual 5-gon x C(6,3)                        F=  4800 N=  297 F/N=16.16 F/f2=45.28
+five  random(d=5,11 points in 0..2,seed 4)       F=  4552 N=  285 F/N=15.97 F/f2=46.45
+five  dual random(d=5,11 points in 0..2,seed 4)  F=  4552 N=  285 F/N=15.97 F/f2=46.45
+five  random(d=5,10 points in 0..9,seed 8)       F=  4320 N=  267 F/N=16.18 F/f2=49.09
+five  dual random(d=5,10 points in 0..9,seed 8)  F=  4320 N=  267 F/N=16.18 F/f2=49.09
+six   simplex6                                   F=  5040 N=  127 F/N=39.69
+six   dual simplex6                              F=  5040 N=  127 F/N=39.69
+six   C(9,6)                                     F= 21600 N=  367 F/N=58.86
+six   dual C(9,6)                                F= 21600 N=  367 F/N=58.86
+six   cube6                                      F= 46080 N=  729 F/N=63.21
+six   dual cube6                                 F= 46080 N=  729 F/N=63.21
+six   5-gon x 4-gon x 3-gon                      F= 43200 N=  693 F/N=62.34
+six   dual 5-gon x 4-gon x 3-gon                 F= 43200 N=  693 F/N=62.34
+six   5-gon * cube3                              F= 16800 N=  335 F/N=50.15
+six   dual 5-gon * cube3                         F= 16800 N=  335 F/N=50.15
+six   C(6,3) x dual C(6,3)                       F= 46080 N=  729 F/N=63.21
+six   dual C(6,3) x dual C(6,3)                  F= 46080 N=  729 F/N=63.21
+six   5-gon x C(6,4)                             F= 32400 N=  539 F/N=60.11
+six   dual 5-gon x C(6,4)                        F= 32400 N=  539 F/N=60.11
+six   C(6,4) * simplex1                          F=  9072 N=  199 F/N=45.59
+six   dual C(6,4) * simplex1                     F=  9072 N=  199 F/N=45.59
+six   4-gon * 4-gon x simplex1                   F= 15360 N=  297 F/N=51.72
+six   dual 4-gon * 4-gon x simplex1              F= 15360 N=  297 F/N=51.72
+six   random(d=6,10 points in 0..1,seed 1)       F=  6720 N=  159 F/N=42.26
+six   dual random(d=6,10 points in 0..1,seed 1)  F=  6720 N=  159 F/N=42.26
+six   random(d=6,10 points in 0..2,seed 7)       F= 29520 N=  493 F/N=59.88
+six   dual random(d=6,10 points in 0..2,seed 7)  F= 29520 N=  493 F/N=59.88
+six   random(d=6,10 points in 0..2,seed 9)       F= 27360 N=  473 F/N=57.84
+six   dual random(d=6,10 points in 0..2,seed 9)  F= 27360 N=  473 F/N=57.84
+seven simplex7                                   F= 40320 N=  255 F/f23=144.00
+seven dual simplex7                              F= 40320 N=  255 F/f23=144.00
+seven cube3 * cube3                              F=161280 N=  783 F/f23=151.01
+seven dual cube3 * cube3                         F=161280 N=  783 F/f23=165.25
+seven 4-gon * 4-gon * simplex1                   F= 71680 N=  399 F/f23=150.59
+seven dual 4-gon * 4-gon * simplex1              F= 71680 N=  399 F/f23=150.59
+seven random(d=7,11 points in 0..1,seed 2)       F=130752 N=  631 F/f23=176.69
+seven dual random(d=7,11 points in 0..1,seed 2)  F=130752 N=  631 F/f23=156.59
+counts: all passed
+polygon of length 3 possible pairs of new sides 1
+polygon of length 4 possible pairs of new sides 6
+polygon of length 5 possible pairs of new sides 2
+polygon of length 6 possible pairs of new sides 0
+polygon of length 7 possible pairs of new sides 0
+polygon of length 8 possible pairs of new sides 0
+excess 400359  sides 3202872  unmatched 758682  remaining 7375256  total 11336882
+constant 718276064083200000000 7.183e+20
+cells: all passed

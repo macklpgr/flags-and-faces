@@ -1,0 +1,31 @@
+name = "flagsandfaces"
+version = "1.0.0"
+defaultTargets = ["Kalai", "Planar", "Five", "Wider", "Rank", "Audit"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.37.1"
+
+[[lean_lib]]
+name = "Kalai"
+globs = ["Kalai.+"]
+
+[[lean_lib]]
+name = "Planar"
+globs = ["Planar.+"]
+
+[[lean_lib]]
+name = "Five"
+globs = ["Five.+"]
+
+[[lean_lib]]
+name = "Wider"
+globs = ["Wider.+"]
+
+[[lean_lib]]
+name = "Rank"
+globs = ["Rank.+"]
+
+[[lean_lib]]
+name = "Audit"

@@ -1,0 +1,39 @@
+Mon Dec 28 14:31:53 UTC 2026
+replaying Wider.Profile
+replaying Wider.Main
+replaying Rank.Telescope
+replaying Rank.Short
+replaying Rank.Main
+replaying Rank.Local
+replaying Planar.Figure
+replaying Planar.Corners
+replaying Kalai.Weighted
+replaying Kalai.Realization
+replaying Kalai.RealSupport
+replaying Kalai.Priced
+replaying Kalai.PriceWindows
+replaying Kalai.PriceMoves
+replaying Kalai.Pair
+replaying Kalai.Mass
+replaying Kalai.Marking
+replaying Kalai.Local
+replaying Kalai.Hull
+replaying Kalai.Geometric
+replaying Kalai.Finite
+replaying Kalai.Fine
+replaying Kalai.Extremes
+replaying Kalai.Exposed
+replaying Kalai.Entropy
+replaying Kalai.Diamond
+replaying Kalai.Cuts
+replaying Kalai.CutReverse
+replaying Kalai.Branch
+replaying Five.Sparse
+replaying Five.Mids
+replaying Five.Main
+replaying Five.Intrinsic
+replaying Five.Flags
+replaying Five.Cuts
+replaying Five.Band
+lake env leanchecker -v ${=MODS}  38.03s user 122.00s system 130% cpu 2:02.88 total
+REPLAY EXIT 0

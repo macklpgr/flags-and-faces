@@ -1,0 +1,789 @@
+\documentclass[11pt,a4paper]{article}
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\usepackage[margin=28mm,top=26mm,bottom=27mm,headheight=15pt,headsep=6mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[sc]{mathpazo}
+\usepackage{amsmath,amssymb,amsthm,microtype,booktabs,fancyhdr,xcolor,tikz}
+\usepackage[unicode=true,colorlinks=true,bookmarksopen=true]{hyperref}
+\definecolor{charcoal}{HTML}{242424}
+\definecolor{slate}{HTML}{494949}
+\hypersetup{pdftitle={Barany's question on flags and faces of polytopes: dimensions five and six},
+ pdfauthor={Mack Grenfell},
+ pdfsubject={Linear bounds for the number of complete flags in terms of the number of faces},
+ pdfkeywords={convex polytope, complete flag, face numbers, flag numbers, hard Lefschetz theorem},
+ linkcolor=charcoal,citecolor=charcoal,urlcolor=charcoal}
+\pagestyle{fancy}\fancyhf{}\renewcommand{\headrulewidth}{0pt}
+\fancyhead[L]{\color{slate}\small\itshape Flags and faces of polytopes}
+\fancyhead[R]{\color{slate}\small\thepage}
+\fancypagestyle{first}{\fancyhf{}\fancyfoot[C]{\small\thepage}}
+\newtheoremstyle{paper}{8pt}{8pt}{\itshape}{}{\color{charcoal}\bfseries}{.}{.5em}{}
+\theoremstyle{paper}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\R}{\mathbb R}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\Hh}{\mathrm H}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\cU}{\mathcal U}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\Tor}{\operatorname{Tor}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\aff}{\operatorname{aff}}
+\newcommand{\al}{\alpha}
+\newcommand{\be}{\beta}
+\newcommand{\Ks}{K^{*}}
+\newcommand{\dto}[1]{\href{https://doi.org/#1}{doi:#1}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{\z@}{-2.4ex plus -.4ex minus -.2ex}{1.1ex plus .2ex}{\normalfont\large\bfseries\color{charcoal}}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}{-1.8ex plus -.3ex minus -.2ex}{.7ex plus .1ex}{\normalfont\normalsize\bfseries\color{charcoal}}}
+\makeatother
+\setlength{\parindent}{1.25em}
+\setlength{\emergencystretch}{1.5em}
+\widowpenalty=8000\clubpenalty=8000\raggedbottom
+\setlength{\abovedisplayskip}{8pt plus 2pt minus 3pt}
+\setlength{\belowdisplayskip}{8pt plus 2pt minus 3pt}
+\linespread{1.05}
+\begin{document}
+\thispagestyle{first}
+\begingroup\setlength{\parindent}{0pt}
+{\fontsize{22}{27}\selectfont\bfseries B\'ar\'any's question on flags and faces\\ of polytopes: dimensions five and six\par}
+\vspace{8pt}
+{\large Mack Grenfell\hfill{\normalsize 28 December 2026}\par}
+\endgroup\vspace{11pt}
+\noindent
+\begingroup\small\textbf{Abstract.}
+Let $F(P)$ be the number of complete flags of a convex $d$-polytope $P$ and $N(P)$ the number of its nonempty faces. B\'ar\'any asked whether $F(P)\le C_dN(P)$ for a constant $C_d$ depending only on $d$. This is known for $d\le4$. We prove it for $d=5$ and $d=6$. In dimension five $F\le432f_2$, where $f_2$ is the number of polygonal faces, and $F<204N$. The proof counts one set of incidences by two families of planar graphs. In dimension six $F\le10^{21}N$. Here the main tool is an inequality for five-polytopes, proved with Karu's hard Lefschetz theorem for nonrational polytopes: any set of polygonal faces is at most four times as large as the set of their edges. If the linear bound failed, this inequality would be nearly an equality at most places, and that forces two incompatible patterns of truncated tetrahedra. The question remains open for every $d\ge7$. There we prove weaker bounds: $F=O(N^{4/3})$ for $d=7$, and $F=O_d(N^{c_d})$ with an explicit $c_d<2$ for every $d$. The first inequality in dimension five and the bounds for general $d$ are checked in Lean. The proof in dimension six is not.
+\par\endgroup
+
+\section{Results}\label{s:results}
+
+A \emph{complete flag} of a convex $d$-polytope $P$ is a chain of nonempty proper faces, one of each dimension $0,1,\dots,d-1$. Let $F(P)$ be the number of complete flags and $N(P)$ the number of nonempty faces, including $P$ itself. B\'ar\'any asked whether for each $d$ there is a constant $C_d$ with
+\begin{equation}\label{e:question}
+ F(P)\le C_d\,N(P)\qquad\text{for every $d$-polytope $P$.}
+\end{equation}
+The question is recorded by Kalai \cite{kalaiblog}, \cite[Problem~20]{birthday}. For simplicial and simple polytopes it has a positive answer with $C_d=d!$.
+
+Bondarenko and Poliakova \cite{bp} recently studied the question for general polytopes. They note that \eqref{e:question} holds for $d\le4$, with $F<12N$ for $d=4$, and they prove $F=O(N^{4/3})$ for $d=5$ and
+\[
+ F(P)\le d!\,(6\sqrt3)^{-d}\,N(P)^4\qquad\text{for all }d .
+\]
+They also mention, without details, that a modification of their argument gives the exponent $2$. The flag upper bound theorem of Bayer and Billera \cite{bb} gives $F=O_d(N^{\lfloor d/2\rfloor})$, as they point out. In this paper we settle dimensions five and six.
+
+\begin{theorem}\label{t:five}
+Every convex five-polytope satisfies $F(P)\le432\,f_2(P)$ and $F(P)<204\,N(P)$.
+\end{theorem}
+
+\begin{theorem}\label{t:six}
+Every convex six-polytope satisfies $F(P)\le10^{21}N(P)$.
+\end{theorem}
+
+We have made no attempt to find a good constant in Theorem~\ref{t:six}. The proof depends on Karu's hard Lefschetz theorem for nonrational polytopes \cite{karu}, through the following inequality. Here and below a \emph{polygon} of a polytope is a face of dimension two, and $f_i$ is the number of faces of dimension $i$.
+
+\begin{theorem}\label{t:polygons}
+Let $\cU$ be a set of polygons of a convex five-polytope. Then $|\cU|\le4\,|\partial\cU|$, where $\partial\cU$ is the set of all edges of members of $\cU$. In particular $f_2\le4f_1$.
+\end{theorem}
+
+The factor four is best possible. For a simplicial five-polytope $f_2=4f_1-10f_0+20$ by the Dehn--Sommerville equations, and the cyclic polytopes have $f_1=\binom{f_0}2$, so $f_2/f_1$ tends to $4$ for them.
+
+For $d\ge7$ we do not know whether \eqref{e:question} holds. We have the following weaker bounds. We write $f_{ij}$ for the number of pairs of a face of dimension $i$ and a face of dimension $j$ containing it.
+
+\begin{theorem}\label{t:seven}
+Every convex seven-polytope satisfies $f_{23}\le F\le10368\,f_{23}$ and $F=O(N^{4/3})$.
+\end{theorem}
+
+So in dimension seven the question is equivalent to a linear bound for the number of incidences between polygons and three-dimensional faces.
+
+\begin{theorem}\label{t:single}
+Let $P$ be a convex $d$-polytope with $d\ge3$, let $r=d+1$ and $2\le x\le r-2$. Put $a=(r-1)(r-2)$ and $D=2x(r-x)-2$. Then
+\[
+ F(P)^{D}\le(4\,r!)^{a+D}\,f_{x-1}(P)^{a}.
+\]
+For $x=\lfloor r/2\rfloor$ this gives $F(P)=O_d(N(P)^{c_d})$ with $c_d=2-\frac6{d+3}$ if $d$ is odd and $c_d=2-\frac{6d-8}{d^2+2d-4}$ if $d$ is even.
+\end{theorem}
+
+The exponents $c_d$ for $d=7,8,9,10$ are $\frac75,\frac{28}{19},\frac32,\frac{45}{29}$, and $c_3=1$. For $d=4,5,6,7$ the bound is weaker than the other results. A version for lattices needs no geometry.
+
+\begin{theorem}\label{t:lattice}
+Let $\Lambda$ be a finite graded lattice of rank $r\ge4$ in which every interval of rank two has exactly two elements strictly between its ends. Then $\Lambda$ has at most $r!\,|\Lambda|^{2-1/(r-3)}$ maximal chains.
+\end{theorem}
+
+The face lattice of a $d$-polytope has this property with $r=d+1$ and $|\Lambda|=N+1$. For $d\ge4$ the exponent $2-\frac1{d-2}$ is larger than $c_d$.
+
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+dimension & stated in \cite{bp} & this paper & proof\\
+\midrule
+$\le4$ & $O(N)$ & &\\
+$5$ & $O(N^{4/3})$ & $F<204N$ & Section~\ref{s:five}, $F\le432f_2$ in Lean\\
+$6$ & $O(N^3)$, exponent $2$ mentioned & $O(N)$ & Sections~\ref{s:polygons}--\ref{s:cells}, uses \cite{karu}\\
+$7$ & same & $O(N^{4/3})$ & Section~\ref{s:seven}\\
+$\ge8$ & $O(N^4)$, exponent $2$ mentioned & $O(N^{c_d})$, $c_d<2$ & Section~\ref{s:single}, in Lean\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\smallskip
+We use standard facts on polytopes. If $X\subset Y$ are faces, the \emph{face figure} $Y/X$ is a polytope of dimension $\dim Y-\dim X-1$ whose face lattice is the interval $[X,Y]$. We write $X<Y$ for strict inclusion. A polar polytope $P^\circ$ has the opposite face lattice, so $F$ and $N$ do not change under polarity. A planar simple graph with $v$ vertices has at most $3v$ edges, and at most $2v$ if it is bipartite. For $v\ge3$ the first bound can be improved to $3v-6$. In a three-polytope this gives $f_1\le3f_0$ and $f_1\le3f_2$, and also $f_2\le2f_0$ and $f_0\le2f_2$.
+
+\section{Dimension five}\label{s:five}
+
+Let $P$ be a five-polytope. Let $E$ be the number of pairs $(e,R)$ of an edge $e$ and a three-dimensional face $R>e$. Exactly two polygons lie strictly between $e$ and $R$. A complete flag through $e$ and $R$ is given by an endpoint of $e$, one of these two polygons and one of the two facets that contain $R$. So
+\begin{equation}\label{e:F8E}
+ F(P)=8E .
+\end{equation}
+For a polygon $T$ let $p_T$ be the number of its edges and $q_T$ the number of three-dimensional faces that contain it. Both are at least three. Put
+\[
+ A=\sum_Tp_T,\qquad B=\sum_Tq_T,\qquad M=\sum_T\min(p_T,q_T).
+\]
+Counting the triples $e<T<R$ in two ways gives $\sum_Tp_Tq_T=2E$.
+
+Regard each pair $(e,R)$ as an edge that joins the two polygons between $e$ and $R$. We group these edges in two ways.
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item For fixed $e$ we get the graph of the three-polytope $P/e$. Its vertices are the polygons $T>e$. Over all $e$ these graphs have $A$ vertices together.
+\item For fixed $R$ we get the graph of the polar of $R$. Its vertices are the polygons $T<R$. Over all $R$ these graphs have $B$ vertices together.
+\end{itemize}
+All these graphs are simple and planar. So $E\le3A$ and $E\le3B$, and
+\begin{equation}\label{e:2E}
+ 2E\le3(A+B).
+\end{equation}
+
+Call $T$ \emph{red} if $p_T\ge q_T$ and \emph{blue} otherwise. Count the pairs $(e,R)$ that join two red polygons in the second grouping and those that join two blue polygons in the first. By planarity there are at most $3\sum_{T\text{ red}}q_T+3\sum_{T\text{ blue}}p_T=3M$ of them. The remaining pairs join a red and a blue polygon. They form bipartite planar graphs in both groupings, so there are at most $\min(2A,2B)\le A+B$ of them. Hence
+\begin{equation}\label{e:color}
+ E\le3M+A+B .
+\end{equation}
+For $3\le p\le q$ we have $pq+36-6p-3(p+q)=(p-6)^2+(p-3)(q-p)\ge0$. By symmetry
+$6\min(p,q)+3(p+q)\le pq+36$ for all $p,q\ge3$. Summing over the polygons and using \eqref{e:color} gives
+\[
+ 6M+3(A+B)\le2E+36f_2\le6M+2(A+B)+36f_2 ,
+\]
+so $A+B\le36f_2$. By \eqref{e:2E} $E\le54f_2$, and \eqref{e:F8E} gives $F\le432f_2$.
+
+For the second bound we keep the constants in \eqref{e:2E}. All the graphs belong to three-polytopes, so $E\le3A-6f_1$ and $E\le3B-6f_3$. This gives $2E\le108f_2-6(f_1+f_3)$ and $F\le432f_2-24(f_1+f_3)$. Put $s=f_0+f_4\ge12$. Euler's formula says $f_1+f_3=f_2+s-2$. So $N=2f_2+2s-1$, and
+\[
+ F\le408f_2-24(s-2)=204N+252-432s<204N .
+\]
+This proves Theorem~\ref{t:five}.\hfill$\square$
+
+\medskip
+The argument uses little geometry. We record a version for manifolds. In a \emph{face-to-face polyhedral complex} the cells are convex polytopes and any two meet in a common face or not at all.
+
+\begin{corollary}
+Let $X$ be a finite face-to-face polyhedral complex whose underlying space is a closed topological four-manifold. The number of chains of cells with one cell of each dimension $0,\dots,4$ is at most $432f_2(X)$. In particular this holds for polyhedral four-spheres.
+\end{corollary}
+\begin{proof}
+Each three-dimensional cell $R$ lies in exactly two four-dimensional cells, so again the number of chains is $8E$. The graphs for fixed $R$ are as before. Fix an edge $e$ with an endpoint $v$. In the barycentric subdivision of $X$ consider the link of the simplex with vertices $v$ and $e$. It is the order complex of the cells strictly above $e$, and it is a homology manifold of dimension two with the homology of a sphere. So it is a triangulated two-sphere. The graph for fixed $e$, with each edge subdivided once, lies in it. The graph has no loops, and it has no double edges, since two different three-dimensional cells cannot share two different polygons. So the graph is simple and planar. The cells above a polygon $T$ form a circle in which three- and four-dimensional cells alternate. Two different four-dimensional cells cannot share two different three-dimensional cells, so $q_T\ge3$. Now the proof of $F\le432f_2$ applies without change.
+\end{proof}
+
+\section{Polygons and edges of a five-polytope}\label{s:polygons}
+
+We prove Theorem~\ref{t:polygons}. Let $Q\subset\R^5$ be a five-polytope with the origin in its interior and with vertices $v_i$. Let $\Delta$ be the complete fan of the cones over the proper faces of $Q$. The gauge $h$ of $Q$ is linear on each cone of $\Delta$, and $h(v_i)=1$. It is the support function of the polar $Q^\circ$, and $\Delta$ is the normal fan of $Q^\circ$. So $\Delta$ is a projective fan and $h$ is strictly convex on it. No rationality is assumed.
+
+\subsection{The theorem of Karu}
+
+Let $\cL$ be the minimal extension sheaf of $\Delta$, also called the equivariant intersection cohomology sheaf \cite[\S1.2]{karu}. It is a sheaf of graded modules over the sheaf of conewise polynomial functions, where the open sets are the subfans. We give linear forms the degree one. In \cite{karu} they have degree two. The sheaf is characterized up to isomorphism by three properties.
+\begin{enumerate}\setlength{\itemsep}{1pt}
+\item[(a)] At the zero cone its stalk is $\R$.
+\item[(b)] The stalk $\cL_\sigma$ at a cone $\sigma$ is a free module over the ring $\Sym((\Span\sigma)^*)$ of polynomials on $\Span\sigma$.
+\item[(c)] The restriction $\cL_\sigma\to\cL(\partial\sigma)$ becomes an isomorphism after division by the ideal generated by the linear forms on $\Span\sigma$.
+\end{enumerate}
+By (c) and Nakayama's lemma the restriction from $\cL_\sigma$ to $\cL(\partial\sigma)$ is surjective. Adding cones in the order of their dimension, one sees that every section over a subfan extends to $\Delta$. The restriction of $\cL$ to a subfan is the minimal extension sheaf of the subfan.
+
+Let $S=\Sym((\R^5)^*)$, and let $S_+$ be the ideal of polynomials without constant term. The module $IH(\Delta)=\cL(\Delta)/S_+\cL(\Delta)$ is graded, and $h$ acts on it. Karu proved \cite[Theorem~0.1]{karu} that for a projective fan of dimension $n$ and a strictly convex conewise linear $h$, multiplication by $h^i$ is an isomorphism from degree $n-i$ to degree $n+i$ for each $i>0$, in his grading. We use this for $n=5$ and $i=1$. In our grading it says that $h$ maps $IH(\Delta)_2$ onto $IH(\Delta)_3$. Since $S_j=S_1S_{j-1}$ for $j\ge1$, the part of degree three of $S_+\cL(\Delta)$ is $S_1\cL(\Delta)_2$. So
+\begin{equation}\label{e:karu}
+ \cL(\Delta)_3=S_1\,\cL(\Delta)_2+h\,\cL(\Delta)_2 .
+\end{equation}
+
+\subsection{The sheaf on the polygons}
+
+Let $\Gamma$ be the subfan of all cones of dimension at most three, that is, of the cones over the faces of dimension at most two. Triangulate each polygon of $Q$ by the diagonals from one of its vertices. This gives a simplicial subdivision $\Gamma'$ of $\Gamma$ with the same rays. The next statement is a case of a description by Braden \cite[\S2.8]{braden}. We include a proof.
+
+\begin{lemma}\label{l:local}
+The sheaf on $\Gamma$ whose sections over a subfan are the piecewise polynomial functions with respect to $\Gamma'$ is the minimal extension sheaf of $\Gamma$.
+\end{lemma}
+\begin{proof}
+On a simplicial fan the ring of piecewise polynomial functions has a basis of monomials. For a ray through $v_i$ let $x_i$ be the piecewise linear function with $x_i(v_j)=\delta_{ij}$. On each cone these functions are the ray coordinates or zero. So the monomials in the $x_i$ whose support spans a cone form a basis.
+
+Property (a) is clear, and for cones of dimension one and two the subdivision is trivial and (b) and (c) follow at once from this basis. Let $\sigma$ be the cone over an $m$-gon. Its subdivision consists of $m-2$ cones in a row. A piecewise polynomial function on it is determined as follows. Choose a polynomial on the first cone. At each step to the next cone add an arbitrary multiple of the linear form that vanishes on the plane between the two cones. Cones that are not neighbours in the row meet only in the ray through the common vertex of the diagonals, where the values agree already. So the stalk is free with one generator of degree zero and $m-3$ generators of degree one. This is (b).
+
+For (c) let $I$ be the ideal generated by the linear forms on $\Span\sigma$, and number the vertices of the polygon cyclically. The restriction to the boundary is surjective since the functions $x_i$ on $\partial\sigma$ extend to $\sigma$. So it is enough to compare dimensions modulo $I$. For $\sigma$ they are $1$ and $m-3$ in degrees zero and one, and $0$ in higher degrees. On the boundary they are $1$ and $m-3$ in degrees zero and one, since the three-dimensional space of linear forms restricts injectively. In degree two the boundary has the basis $x_i^2$, $x_ix_{i+1}$. For a linear form $l$ on $\Span\sigma$ we have
+\[
+ x_i\,l=l(v_{i-1})\,x_{i-1}x_i+l(v_i)\,x_i^2+l(v_{i+1})\,x_ix_{i+1}.
+\]
+Three consecutive vertices of a polygon in a plane that misses the origin are linearly independent, so the three coefficients can be prescribed. Hence $I$ contains all monomials of degree two and with them everything of higher degree. The dimensions agree, and (c) follows.
+\end{proof}
+
+By the uniqueness of the minimal extension sheaf we may take $\cL(\Gamma)=B$, the ring of piecewise polynomial functions on $\Gamma'$, as a module over the conewise polynomials on $\Gamma$. The restriction $\cL(\Delta)\to B$ is surjective and commutes with linear forms and with $h$. So \eqref{e:karu} gives
+\begin{equation}\label{e:B3}
+ B_3=S_1B_2+hB_2 .
+\end{equation}
+
+\subsection{Four equations for each edge}
+
+Put $u_i=(v_i,1)\in\R^6$. On $\Gamma'$ a linear form $l$ equals $\sum_il(v_i)x_i$, and $h=\sum_ix_i$. So $S_1B_2+hB_2$ is spanned by the products of the monomials of degree two with the functions $\sum_k\lambda(u_k)x_k$, where $\lambda$ runs over the linear forms on $\R^6$.
+
+A linear functional $w$ on $B_3$ is the same as a symmetric array of numbers $w_{ijk}$, the values on $x_ix_jx_k$. The indices may coincide, and $w_{ijk}=0$ if $x_ix_jx_k=0$, that is, if $v_i,v_j,v_k$ do not span a cone of $\Gamma'$. The other entries are arbitrary, because the remaining monomials are a basis of $B_3$. The functional vanishes on the right side of \eqref{e:B3} if and only if
+\begin{equation}\label{e:stress}
+ \sum_kw_{ijk}\,u_k=0\qquad\text{for all $i,j$, also for }i=j ,
+\end{equation}
+where $k$ runs over all vertices, including $i$ and $j$. By \eqref{e:B3} such a functional vanishes on all of $B_3$, in particular on every monomial. So $w=0$ is the only array that satisfies \eqref{e:stress}.
+
+Now let $\cU$ be a set of polygons. Take one real unknown $w_{ijk}$ for every triangle $v_iv_jv_k$ in the triangulations of the polygons of $\cU$, and put $w_{ijk}=0$ for the triangles in other polygons. For each edge $v_iv_j$ of the triangulations require
+\begin{equation}\label{e:weak}
+ \sum_{k\ne i,j}w_{ijk}\,u_k\in\Span(u_i,u_j).
+\end{equation}
+
+\begin{lemma}\label{l:inject}
+The only solution of \eqref{e:weak} is zero.
+\end{lemma}
+\begin{proof}
+This is the case of degree three of an argument of Lee \cite[Theorem~10]{lee}. Let a solution be given. For an edge $v_iv_j$ of the triangulations the vectors $u_i,u_j$ are linearly independent. So there are unique numbers $w_{iij}$ and $w_{ijj}$ for which \eqref{e:stress} holds for the pair $i,j$. If $v_iv_j$ is not an edge, all $w_{ijk}$ are zero and \eqref{e:stress} is trivial. It remains to define $w_{iii}$. Fix $i$, multiply \eqref{e:stress} for each pair $i,j$ with $j\ne i$ by $u_j$ from the left in the exterior algebra, and add. The terms with $k=j$ vanish. The terms with $k\ne i,j$ cancel in pairs, because $w_{ijk}=w_{ikj}$ and $u_j\wedge u_k=-u_k\wedge u_j$. The terms with $k=i$ remain and give
+\[
+ \Bigl(\sum_{j\ne i}w_{iij}\,u_j\Bigr)\wedge u_i=0 .
+\]
+So $\sum_{j\ne i}w_{iij}u_j$ is a multiple of $u_i$, and we can choose $w_{iii}$ such that \eqref{e:stress} holds for the pair $i,i$. Now \eqref{e:stress} holds for all pairs, and so $w=0$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{t:polygons}]
+By Lemma~\ref{l:inject} the number of unknowns is at most the number of independent equations in \eqref{e:weak}. An edge of $Q$ gives at most $6-2=4$ equations, and none if it lies in no polygon of $\cU$. A diagonal of a polygon $T$ lies in no other polygon, since $T$ is the smallest face that contains it. The two triangles at it lie in $T$, and the vectors $u_k$ for the vertices of $T$ span a space of dimension three. So a diagonal gives at most one equation. A member of $\cU$ with $m$ vertices has $m-2$ triangles and $m-3$ diagonals. Hence
+\[
+ \sum_{T\in\cU}(f_0(T)-2)\le4\,|\partial\cU|+\sum_{T\in\cU}(f_0(T)-3),
+\]
+which is the assertion.
+\end{proof}
+
+\subsection{A second proof, in general form}
+
+The following proposition contains Theorem~\ref{t:polygons} as the case $m=5$, $k=3$. Its proof does not use Section~3.3, but it uses more about the sheaf $\cL$. It is not needed for the other theorems.
+
+\begin{proposition}\label{p:tor}
+Let $Q$ be a convex $m$-polytope and let $k\ge2$ be an integer with $m/2<k\le m$. Let $\cU$ be a set of faces of $Q$ of dimension $k-1$ and $\partial\cU$ the set of all faces of dimension $k-2$ of members of $\cU$. Then $|\cU|\le(m+2-k)\,|\partial\cU|$.
+\end{proposition}
+\begin{proof}
+Define $\Delta$, $h$ and $\cL$ for $Q\subset V=\R^m$ as before. The ring $S'=\Sym(V^*\oplus\R)$ acts on $\cL$, where the last variable acts by $h$. For a graded $S'$-module $M$ let $T_i(M)$ be the part of degree $k$ of $\Tor_i^{S'}(M,\R)$. Let $\Gamma$ be the subfan of the cones over members of $\cU$ and their faces.
+
+By Karu's theorem $h^{2k-m}$ maps $IH(\Delta)_{m-k}$ onto $IH(\Delta)_k$. So $h\,IH(\Delta)_{k-1}=IH(\Delta)_k$, which means $T_0(\cL(\Delta))=0$. The restriction $\cL(\Delta)\to\cL(\Gamma)$ is surjective and $T_0$ is right exact. So $T_0(\cL(\Gamma))=0$.
+
+For a cone $\sigma$ let $\cL(\sigma,\partial\sigma)$ be the kernel of $\cL_\sigma\to\cL(\partial\sigma)$. By relative Poincar\'e duality \cite[\S\S1.6, 4.3]{karu} it is a free module over $\Sym((\Span\sigma)^*)$, and its generators of degree $\dim\sigma-j$ correspond to the generators of $\cL_\sigma$ of degree $j$. The latter have degree at least zero, and exactly one has degree zero. So the generators of $\cL(\sigma,\partial\sigma)$ have degree at most $\dim\sigma$, and exactly one has degree $\dim\sigma$. Since $h$ is linear on $\sigma$, the ring $\Sym((\Span\sigma)^*)$ is the quotient of $S'$ by $m+1-\dim\sigma$ linearly independent linear forms. By the Koszul resolution a generator of degree $g$ contributes one dimension to $\Tor_0$ in degree $g$ and $m+1-\dim\sigma$ dimensions to $\Tor_1$ in degree $g+1$, and nothing else to these two.
+
+Let $M$ be the module of sections over the cones of $\Gamma$ of dimension at most $k-1$, and let $J$ be the kernel of $\cL(\Gamma)\to M$. Then $J$ is the direct sum of the modules $\cL(\sigma,\partial\sigma)$ for the cones $\sigma$ over members of $\cU$, so $\dim T_0(J)=|\cU|$. The exact sequence $T_1(M)\to T_0(J)\to T_0(\cL(\Gamma))=0$ gives $|\cU|\le\dim T_1(M)$. Restrict $M$ successively to the cones of dimension at most $k-2$, $k-3$, and so on. The kernels are direct sums of modules $\cL(\sigma,\partial\sigma)$ with $\dim\sigma\le k-1$. By exactness $\dim T_1(M)$ is at most the sum of the dimensions of $T_1$ of all these modules. Only generators of degree $k-1$ contribute. These occur only for $\dim\sigma=k-1$, one for each such cone, and each contributes $m+1-(k-1)$. The cones of dimension $k-1$ in $\Gamma$ are the cones over $\partial\cU$.
+\end{proof}
+
+\section{Dimension six: counting}\label{s:count}
+
+Let $P$ be a convex six-polytope. We use the letters
+\[
+\begin{array}{r@{\qquad}cccccc}
+\text{face}&v&e&T&R&D&H\\
+\text{dimension}&0&1&2&3&4&5
+\end{array}
+\]
+for faces of these dimensions, also in sums. Polarity exchanges $v,e,T$ with $H,D,R$. By the \emph{dual} of a statement we mean the same statement for the polar polytope $P^\circ$.
+
+For a polygon $T$ let $p_T$ be the number of its vertices and $d_T$ the number of three-dimensional faces $R>T$. For a three-dimensional face $R$ let $q_R$ be the number of vertices of the polygon $P/R$ and $d_R$ the number of polygons $T<R$. Polarity exchanges $p_T$ with $q_R$ and $d_T$ with $d_R$. The figure $P/T$ is a three-polytope with $d_T$ vertices, and $R$ is a vertex of degree $q_R$ in it. So
+\[
+ p_T\ge3,\quad q_R\ge3,\quad d_T\ge4,\quad d_R\ge4 .
+\]
+Put $I=f_{23}=\sum_Td_T=\sum_Rd_R$. For $T<R$ there are $2p_T$ ways to choose $v<e<T$ and $2q_R$ ways to choose $R<D<H$. So
+\begin{equation}\label{e:FS}
+ F(P)=4\sum_{T<R}p_Tq_R .
+\end{equation}
+For fixed $R$ we have $\sum_{T<R}p_T=2f_1(R)\le6d_R$, and dually $\sum_{R>T}q_R\le6d_T$ for fixed $T$. We write $M=f_2+f_3$. The constants below are not optimized. They are recorded only to make the bound explicit.
+
+\subsection{A planar count}
+
+Theorem~\ref{t:polygons} applies to the five-polytope $P/v$, whose edges and polygons are the $T$ and the $R$ that contain $v$. Summing over $v$ we get
+\begin{equation}\label{e:f03}
+ f_{03}\le4f_{02},\qquad\text{and dually}\qquad f_{25}\le4f_{35}.
+\end{equation}
+
+\begin{lemma}\label{l:planar}
+Let $\cU$ be a set of polygons of $P$, and for $v<R$ let $a(v,R)$ be the number of $T\in\cU$ with $v<T<R$. Then, with $x_+=\max(x,0)$,
+\[
+ \sum_{v<R}(a(v,R)-1)_+\le6\sum_{T\in\cU}d_T .
+\]
+\end{lemma}
+\begin{proof}
+Fix $R$. In the polar $R^\circ$ the polygons $T<R$ are vertices and the vertices $v$ of $R$ are facets. Mark the vertices of $R^\circ$ that belong to $\cU$. In each facet of $R^\circ$ that has marked vertices join them by a tree whose arcs run in the interior of the facet, except for their ends, and do not cross. The tree in the facet $v$ has $(a(v,R)-1)_+$ arcs. All arcs together form a plane graph without loops on the marked vertices. Two vertices of $R^\circ$ lie together in at most two facets, since two polygons of $R$ share at most two vertices. So at most two arcs join the same pair, and the number of arcs is at most $2\cdot3$ times the number of marked vertices. Sum over $R$. Each $T\in\cU$ is counted $d_T$ times.
+\end{proof}
+
+\subsection{Most polygons have a tetrahedral figure}
+
+Put
+\[
+ K=\sum_{p_T>3,\ d_T>4}p_Td_T,\qquad \Ks=\sum_{q_R>3,\ d_R>4}q_Rd_R .
+\]
+
+\begin{lemma}\label{l:conc}
+$K\le60f_2+140400f_3$ and $\Ks\le60f_3+140400f_2$. In particular $K+\Ks\le140460\,M$.
+\end{lemma}
+\begin{proof}
+Let first $\cU=\{T:p_T\ge60\}$. We have $\sum_{v<R}a(v,R)=\sum_{T\in\cU}p_Td_T$, and at most $f_{03}$ pairs $v<R$ have $a(v,R)\ge1$. So Lemma~\ref{l:planar} and \eqref{e:f03} give
+\[
+ \sum_{T\in\cU}p_Td_T\le f_{03}+6\sum_{T\in\cU}d_T\le4f_{02}+6\sum_{T\in\cU}d_T .
+\]
+Since $f_{02}=\sum_Tp_T\le\sum_{T\in\cU}p_T+59f_2$, it follows that
+\begin{equation}\label{e:absorb}
+ \sum_{T\in\cU}p_T(d_T-4)\le6\sum_{T\in\cU}d_T+236f_2 .
+\end{equation}
+Let $Y$ be the left side. In the sum on the right, the terms with $d_T=4$ contribute at most $6\cdot4f_2=24f_2$. For $T\in\cU$ with $d_T\ge5$ we have $d_T-4\ge d_T/5$ and so $p_T(d_T-4)\ge12d_T$. These terms contribute at most $Y/2$. Hence $Y\le Y/2+260f_2$, that is, $Y\le520f_2$.
+
+Let $\cU_0=\{T:p_T\ge60,\ d_T=4\}$. Since $p_T\le p_T(d_T-4)$ if $d_T\ge5$, we have
+\[
+ \sum_{T\in\cU_0}p_T\ge f_{02}-59f_2-520f_2 .
+\]
+The members of $\cU_0$ account for $4\sum_{T\in\cU_0}p_T\ge4f_{02}-2316f_2$ triples $v<T<R$. By Lemma~\ref{l:planar}, applied to $\cU_0$, at most $6\cdot4f_2=24f_2$ of these triples repeat a pair $(v,R)$. So at least $4f_{02}-2340f_2$ different pairs $v<R$ have a member of $\cU_0$ between them. By \eqref{e:f03} there are at most $4f_{02}$ pairs. So at most $2340f_2$ pairs $v<R$ have no member of $\cU_0$ between them. If $T\in\cU_0$ and $R>T$, then $P/T$ is a three-polytope with four vertices, that is, a tetrahedron, and $q_R=3$. So all pairs $v<R$ with $q_R>3$ are among the $2340f_2$ exceptions, and by planarity
+\begin{equation}\label{e:dR}
+ \sum_{q_R>3}d_R\le2\sum_{q_R>3}f_0(R)\le4680f_2 .
+\end{equation}
+The dual of \eqref{e:dR} is $\sum_{p_T>3}d_T\le4680f_3$.
+
+Now repeat the first step with $\cU=\{T:p_T>3\}$. The polygons outside $\cU$ contribute $3$ each to $f_{02}$. So
+\[
+ \sum_{p_T>3}p_T(d_T-4)\le6\sum_{p_T>3}d_T+12f_2\le28080f_3+12f_2 .
+\]
+For $d_T\ge5$ we have $d_T\le5(d_T-4)$, which gives the bound for $K$. The bound for $\Ks$ is dual.
+\end{proof}
+
+\subsection{Two kinds of marks}\label{s:marks}
+
+We mark some polygons and some three-dimensional faces.
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item $T$ has the mark $\al$ if $p_T>3$ and $d_T=4$. Put $U=\sum_{T\text{ marked }\al}p_T$.
+\item $R$ has the mark $\be$ if $q_R>3$ and $d_R=4$. Put $V=\sum_{R\text{ marked }\be}q_R$.
+\end{itemize}
+Polarity exchanges the two marks. If $T$ has the mark $\al$, then $P/T$ is a tetrahedron, so $q_R=3$ for all $R>T$. Dually $R$ is a tetrahedron if it has the mark $\be$, and then $p_T=3$ for all $T<R$. In particular a marked $T$ is never contained in a marked $R$.
+
+We compare all counts with $I$. Put
+\[
+ A=\sum_{T<R}p_T=\sum_Tp_Td_T,\qquad B=\sum_{T<R}q_R=\sum_Rq_Rd_R,\qquad S=\sum_{T<R}p_Tq_R .
+\]
+Summing $p_T-3$ over $T<R$, we get
+\begin{equation}\label{e:A}
+ A=3I+4U+a',\quad-12f_2\le a'\le K,\qquad B=3I+4V+b',\quad-12f_3\le b'\le\Ks .
+\end{equation}
+Indeed the marked $T$ contribute $4(p_T-3)$ each, and the other $T$ with $p_T>3$ contribute at most $K$ together. Next, from $p_Tq_R=9+3(p_T-3)+3(q_R-3)+(p_T-3)(q_R-3)$ we get
+\begin{equation}\label{e:S}
+ S=3A+3B-9I+X,\qquad X=\sum_{T<R}(p_T-3)(q_R-3).
+\end{equation}
+A term of $X$ that is not zero has $p_T>3$ and $q_R>3$, so $T$ is not marked and $d_T>4$. For fixed $T$ the $q_R$ add up to at most $6d_T$. So $0\le X\le6K$. Dually $X\le6\Ks$, and hence $X\le3(K+\Ks)$.
+
+\begin{lemma}\label{l:UV}
+We have
+\begin{gather*}
+ 0\le f_{02}-U\le3f_2+\tfrac15K,\\
+ \tfrac I4-9f_2-\tfrac25K\ \le\ U\ \le\ \tfrac I4+12f_2+f_3+\tfrac14K,
+\end{gather*}
+and dually $0\le f_{35}-V\le3f_3+\frac15\Ks$ and $\frac I4-9f_3-\frac25\Ks\le V\le\frac I4+12f_3+f_2+\frac14\Ks$.
+\end{lemma}
+\begin{proof}
+The unmarked polygons are triangles or have $p_T>3$ and $d_T\ge5$. In the second case $p_T\le p_Td_T/5$. This gives the first line. The $T$ marked $\al$ account for $4U$ triples $v<T<R$, and by Lemma~\ref{l:planar} at most $24f_2$ of them repeat a pair $v<R$. With \eqref{e:f03} we get
+\[
+ 4U-24f_2\le f_{03}\le4f_{02}\le4U+12f_2+\tfrac45K .
+\]
+On the other hand Euler's formula for each $R$, with $\sum_Rf_1(R)=A/2$, gives
+\begin{equation}\label{e:eulerR}
+ f_{03}=\tfrac12A-I+2f_3=\tfrac12I+2U+\tfrac12a'+2f_3 .
+\end{equation}
+Compare the two and use the bounds for $a'$.
+\end{proof}
+
+\subsection{The polygons \texorpdfstring{$D/e$}{D/e} are almost all triangles}
+
+For $e<D$ let $\ell(e,D)$ be the number of sides of the polygon $D/e$.
+
+\begin{lemma}\label{l:excess}
+Put $E=\sum_{e<D}(\ell(e,D)-3)$. Then
+\[
+ E+3f_{05}=3(f_{02}+f_{35})-\tfrac32I+\tfrac12X-6(f_1-f_0+f_3)\le400359\,M .
+\]
+Since both terms on the left are nonnegative, $E$ and $3f_{05}$ are at most $400359\,M$.
+\end{lemma}
+\begin{proof}
+There are $2\ell(e,D)$ chains $e<T<R<D$ for given $e$ and $D$, and $p_Tq_R$ such chains for given $T$ and $R$. So $\sum\ell(e,D)=S/2$ and $E=S/2-3f_{14}$. Euler's formula for the five-polytope $P/v$, summed over $v$, gives
+\[
+ f_{04}=2f_1-2f_0-f_{02}+f_{03}+f_{05}.
+\]
+Euler's formula for the four-polytope $D$ gives $f_{14}=f_{04}+f_{24}-f_{34}$. Here $f_{24}=\sum_Tf_1(P/T)=B/2$ and $f_{34}=\sum_Rq_R=f_{35}$. We substitute this in $S/2-3f_{14}$ together with \eqref{e:S} and with $A=2(f_{03}+I-2f_3)$ from \eqref{e:eulerR}. All terms with $B$ and $f_{03}$ cancel and we get the stated identity.
+
+By Lemma~\ref{l:UV}, $f_{02}\le\frac I4+15f_2+f_3+\frac9{20}K$, and dually. So $f_{02}+f_{35}\le\frac I2+16M+\frac9{20}(K+\Ks)$. Since $f_1\ge f_0$ and $X\le3(K+\Ks)$, the right side of the identity is at most $48M+\frac{57}{20}(K+\Ks)$. Now use Lemma~\ref{l:conc}.
+\end{proof}
+
+\section{Dimension six: the cells}\label{s:cells}
+
+For $e<H$ consider the three-polytope $L=H/e$. We call it a \emph{cell}. Its vertices, edges and facets are the faces $T$, $R$ and $D$ between $e$ and $H$. We regard the mark $\al$ as a mark on vertices of $L$ and the mark $\be$ as a mark on edges of $L$. By Section~\ref{s:marks} an edge marked $\be$ has no end marked $\al$. A vertex $T$ marked $\al$ is simple in $L$, that is, it has three neighbours, because $H/T$ is a facet of the tetrahedron $P/T$. We call the vertices without mark \emph{ordinary}.
+
+In all counts over the cells, a face is counted once for each cell in which it occurs. We will show that all cells outside a set that supports $O(N)$ flags have a simple form: they arise from a tetrahedron by stacking vertices on some of its facets.
+
+\subsection{Counting defects}\label{s:defects}
+
+We define six kinds of defects and bound their numbers.
+
+\smallskip\noindent\textit{Sides.}
+Let $s$ be the total number of sides of all facets of cells that are not triangles. The facet $D$ of $H/e$ is the polygon $D/e$, and each $D$ lies in two $H$. Since $\ell\le4(\ell-3)$ for $\ell\ge4$, we have $s\le8E$.
+
+\smallskip\noindent\textit{Neighbours marked $\al$.}
+Let $a$ be the number of edges of cells with both ends marked $\al$. For such an edge $R$ of $H/e$ the two polygons $T<R$ that contain $e$ are marked, and they are adjacent facets of $R$. By planarity a given $R$ has at most three times as many such $e$ as marked $T<R$. Since $q_R=3$, there are three $H>R$. So $a\le9\sum_{T\text{ marked}}d_T\le36f_2$.
+
+\smallskip\noindent\textit{Deleted marks.}
+The dual of Lemma~\ref{l:planar}, applied to the $R$ marked $\be$, says that the sum over all $T<H$ of $(\text{number of marked $R$ with }T<R<H)-1$, where positive, is at most $6\cdot4f_3$. If there is a marked $R>T$, then $p_T=3$, so the pair $(T,H)$ occurs in three cells $H/e$. So the sum of $(\text{number of edges marked $\be$ at the vertex})-1$, where positive, over all vertices of all cells is at most $72f_3$. As long as a vertex of a cell is on two edges marked $\be$, delete one of the two marks in this cell. Each deletion decreases the sum by at least one. So at most $72f_3$ marks are deleted. Let $g$ be their number. The edges themselves stay. After this the edges marked $\be$ form a matching in every cell.
+
+\smallskip\noindent\textit{Unmatched vertices.}
+Let $u$ be the number of ordinary vertices of cells that are on no edge with a remaining mark $\be$. The number of all vertices of cells is, by Euler's formula for $P/T$,
+\[
+ \sum_Tp_Tf_2(P/T)=\sum_Tp_T\Bigl(2-d_T+\tfrac12\sum_{R>T}q_R\Bigr)=2f_{02}-A+\tfrac12S .
+\]
+A polygon $T$ marked $\al$ occurs in $4p_T$ cells, so there are $4U$ vertices marked $\al$. An $R$ marked $\be$ is a tetrahedron with six edges and occurs in $6q_R$ cells. So $6V-g$ edges carry a remaining mark. They have $12V-2g$ different ends, all of them ordinary. Hence $u=2f_{02}-A+\frac12S-4U-12V+2g$. By \eqref{e:A} and \eqref{e:S} this is
+\begin{align*}
+ u&=2(f_{02}-U)+6(\tfrac I4-V)+\tfrac12a'+\tfrac32b'+\tfrac12X+2g\\
+  &\le6f_2+\tfrac25K+54f_3+\tfrac{12}5\Ks+\tfrac12K+\tfrac32\Ks+\tfrac32(K+\Ks)+144f_3
+  \ \le\ \tfrac{27}5(K+\Ks)+198M .
+\end{align*}
+
+\smallskip\noindent\textit{Triangles without marks, and lonely vertices.}
+A facet of a cell is \emph{retained} if it is a triangle and no two of its vertices are marked $\al$. A retained triangle has at most one vertex marked $\al$ and at most one edge with a remaining mark $\be$, since these edges form a matching. If it has both, the edge is opposite to the vertex. Let $y$ be the number of retained triangles with neither. A vertex marked $\al$ is on at most one retained triangle whose opposite edge has a remaining mark $\be$. Indeed the vertex has three neighbours, and any two edges among them share an end. Let $z$ be the number of vertices marked $\al$ for which there is no such triangle. So exactly $4U-z$ retained triangles have marks of both kinds.
+
+To bound $y+z$ we count the retained triangles. Each vertex marked $\al$ is on three facets, which makes $12U$ incidences. At most $s+6a$ of them are on facets that are not retained: at most $s$ on facets with more than three sides, and at most $3\cdot2a$ on triangles with two adjacent vertices marked $\al$. Each edge with a remaining mark is on two facets, which makes $12V-2g$ incidences. At most $s$ of them are on facets that are not retained, since a triangle with two vertices marked $\al$ has no edge marked $\be$. So the number of retained triangles is at least
+\[
+ (12U-s-6a)+(12V-2g-s)-(4U-z)+y .
+\]
+It is at most the number $2f_{14}$ of all facets of cells. Therefore
+\[
+ y+z\le2f_{14}-8U-12V+2s+6a+2g .
+\]
+From the formulas in the proof of Lemma~\ref{l:excess}, with $f_{03}\le4f_{02}$, $f_{35}\ge V$ and $B=3I+4V+b'$, we get
+\[
+ f_{14}\le2f_1+3f_{02}+f_{05}+\tfrac12B-f_{35}\le2f_1+3U+9f_2+\tfrac35K+f_{05}+\tfrac32I+V+\tfrac12\Ks .
+\]
+Lemma~\ref{l:UV} gives $3I-2U-10V=2(\frac I4-U)+10(\frac I4-V)\le18f_2+\frac45K+90f_3+4\Ks$. Together
+\[
+ y+z\le4f_1+36f_2+90f_3+2K+5\Ks+2f_{05}+2s+6a+2g .
+\]
+
+\begin{lemma}\label{l:defects}
+The total number $s+a+g+u+y+z$ of defects in all cells is at most $1.2\cdot10^7N$.
+\end{lemma}
+\begin{proof}
+By Lemmas~\ref{l:conc} and \ref{l:excess} we have
+\begin{align*}
+ s&\le8\cdot400359\,M=3202872\,M, & a+g&\le72M, & u&\le758682\,M,\\
+ 2f_{05}&\le266906\,M, & 2s+6a+2g&\le6405960\,M, & 2K+5\Ks&\le702300\,M .
+\end{align*}
+So $y+z\le4f_1+7375256\,M$, and the sum is at most $4f_1+11336882\,M$. Finally $f_1+M\le N$.
+\end{proof}
+
+\subsection{Cells with defects support few flags}\label{s:few}
+
+Consider one cell $L$. Use the same letters $s,a,g,u,y,z$ for the numbers of defects in $L$, and let $b$ be their sum. Let $n$ be the number of vertices of $L$, and let $k$ be the number of vertices marked $\al$.
+
+\begin{lemma}\label{l:size}
+We have $n-k\le4+2b$ and $n\le12+8b$. If $b=0$, then $n-k=4$.
+\end{lemma}
+\begin{proof}
+Let $\epsilon$ be the sum of $\ell-3$ over all facets of $L$, where $\ell$ is the number of sides, and let $\delta$ be the number of facets that are not retained. Euler's formula gives $f_2(L)=2n-4-\epsilon$. As above the number of retained triangles is
+\[
+ (3k-l_1)+(n-k-u-l_2)-(k-z)+y ,
+\]
+where $l_1\le s+6a$ and $l_2\le s$ are the numbers of lost incidences. Here we used that the edges with a remaining mark are on as many facets as they have ends, namely $n-k-u$. So
+\[
+ 2n-4-\epsilon=n+k-l_1-l_2-u+z+y+\delta ,
+\]
+that is, $n-k-4=\epsilon+\delta+y+z-u-l_1-l_2$. If $b=0$, every term on the right is zero. In general the facets that are not triangles contribute at most $\sum(\ell-2)\le s$ to $\epsilon+\delta$, and the triangles that are not retained contribute at most $2a$. So $n-k-4\le s+2a+y+z\le2b$.
+
+There are at least $3k-2a$ edges between a vertex marked $\al$ and an ordinary vertex. They form a planar bipartite graph, so $3k-2b\le2n=2k+2(n-k)$. This gives $k\le2b+2(4+2b)=8+6b$ and $n\le12+8b$.
+\end{proof}
+
+We call the cell $L=H/e$ \emph{exact} if $b=0$. The three-polytope $L$ has $4f_1(L)\le12n$ complete flags. A complete flag of $P$ through $e$ and $H$ is a flag of $L$ with one of the two ends of $e$. So a cell with $b\ge1$ supports at most $24n\le24(12+8b)\le480b$ flags of $P$. By Lemma~\ref{l:defects}
+\begin{equation}\label{e:bad}
+ \text{at most }480\cdot1.2\cdot10^7N\text{ flags of $P$ pass through a cell $H/e$ that is not exact.}
+\end{equation}
+
+\subsection{The form of the exact cells}\label{s:exact}
+
+Let $L$ be exact. There are no edges between vertices marked $\al$, all facets are triangles, there are four ordinary vertices, and the edges marked $\be$ match them in pairs. $L$ has $3n-6=3k+6$ edges, and $3k$ of them end at a vertex marked $\al$. So the other six edges join the four ordinary vertices, which form a complete graph $K_4$. This graph divides the sphere into four triangular regions. A vertex marked $\al$ lies in one of them, and its three neighbours are the three corners of the region. It divides the region into three triangles, none of which has all three corners. So a region contains at most one vertex marked $\al$. We have shown:
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item[(i)] $L$ is combinatorially a tetrahedron with a new vertex stacked on some of its facets, at most one on each. The new vertices are exactly the vertices marked $\al$. The two edges marked $\be$ are opposite edges of the tetrahedron.
+\item[(ii)] For each vertex marked $\al$ exactly one of the three triangles at it has an opposite edge marked $\be$. This holds because $z=0$.
+\item[(iii)] $L$ has at most $8$ vertices, at most $18$ edges and at most $72$ complete flags.
+\end{itemize}
+
+Now fix $v<H$ and let $J=H/v$. This is a four-polytope, and its vertices, edges, polygons and facets are the $e$, $T$, $R$ and $D$ between $v$ and $H$. The figure of $J$ at a vertex $e$ is the cell $H/e$. The facet $D$ of $J$ is the three-polytope $Z=D/v$. In the polar polytope $P^\circ$ the faces corresponding to $D$ and $v$ are an edge $D^\circ$ and a facet $v^\circ$, and the cell $v^\circ/D^\circ$ of $P^\circ$ is polar to $Z$. We call $Z$ \emph{exact} if this cell of $P^\circ$ is exact. Polarity exchanges the marks. So (i) says the following for an exact $Z$.
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item[(i$'$)] $Z$ is combinatorially a tetrahedron with some of its corners cut off. The new triangles are exactly the polygons marked $\be$. We call the other four polygons, which come from the facets of the tetrahedron, \emph{ordinary}. The six edges of the tetrahedron survive in shortened form, and two opposite ones carry the mark $\al$. No other edge of $Z$ is marked. Each ordinary polygon contains exactly one edge marked $\al$.
+\end{itemize}
+Indeed vertices stacked on facets of a tetrahedron leave its edges in place, and dually no edge is lost when the corners are cut. The four facets of the tetrahedron are paired by the matching, and the edge between two paired facets is marked. By \eqref{e:bad} for $P^\circ$, at most $480\cdot1.2\cdot10^7N$ flags pass through a facet $D/v$ that is not exact.
+
+We refer to the figures $H/e$ and the facets $D/v$ of $J$ both as cells of $J$. The marks are attached to the faces $T$ and $R$ of $P$. So different cells of $J$ see the same mark on the same face. In particular, whether a polygon of $J$ is ordinary does not depend on the exact facet in which we look at it.
+
+\subsection{The local models do not fit together}\label{s:fit}
+
+We work in $J=H/v$ and assume that all cells of $J$ that we use are exact. This leads to a contradiction. In Section~\ref{s:distance} we count how far we had to go.
+
+\medskip\noindent\textit{The polygon test.}
+Let $Y$ be an ordinary polygon of $J$, and let $Z_1$ and $Z_2$ be the two facets of $J$ that contain it. By (i$'$) it has a unique edge marked $\al$, the same in $Z_1$ and in $Z_2$. In $Z_1$ the polygon $Y$ is a triangle with $t$ corners cut off, so it has $3+t$ sides, and the same holds in $Z_2$ with the same $t$. We call the $t$ sides that arise by cutting \emph{new in $Z_1$}, and similarly for $Z_2$. No two sides that are new in $Z_1$ are adjacent, and none of them is marked $\al$.
+
+No side of $Y$ is new both in $Z_1$ and in $Z_2$. To see this, let $T$ be a side that is new in $Z_1$. Then $T$ lies in a polygon $R'$ of $Z_1$ that is marked $\be$. So $T$ is not marked $\al$. Let $e$ be an end of $T$. In the exact cell $H/e$ the vertex $T$ is ordinary, so it is on exactly one edge marked $\be$. So $R'$ is the only polygon of $J$ that contains $T$ and is marked $\be$. If $T$ were also new in $Z_2$, then $R'$ would lie in $Z_1\cap Z_2=Y$ and would be equal to $Y$. But $Y$ is not marked.
+
+So $Y$ has $2t$ different new sides apart from the side marked $\al$. Hence $2t\le2+t$ and $t\le2$. Moreover:
+\begin{equation}\label{e:test}
+\parbox{.86\linewidth}{\itshape in neither of the two facets are both ends of the edge marked $\al$ on $Y$ cut off.}
+\end{equation}
+Suppose that both are cut off in $Z_1$. Then $t=2$, $Y$ is a pentagon, and the new sides of $Z_1$ are the two neighbours of the side marked $\al$. The two sides new in $Z_2$ must be the remaining two sides, but these are adjacent. This is impossible.
+
+\begin{center}
+\begin{tikzpicture}[scale=1,line join=round,every node/.style={font=\small}]
+ \begin{scope}
+  \coordinate (A) at (0,0); \coordinate (B) at (3.1,-.35); \coordinate (C) at (4.1,.95); \coordinate (O) at (1.9,2.9);
+  \coordinate (a1) at (barycentric cs:A=.73,B=.27); \coordinate (a2) at (barycentric cs:A=.73,C=.27); \coordinate (a3) at (barycentric cs:A=.73,O=.27);
+  \coordinate (c1) at (barycentric cs:C=.73,B=.27); \coordinate (c2) at (barycentric cs:C=.73,A=.27); \coordinate (c3) at (barycentric cs:C=.73,O=.27);
+  \draw[densely dotted] (a1)--(A)--(a3) (c1)--(C)--(c3);
+  \draw[dashed] (a2)--(c2) (a1)--(a2)--(a3) (c1)--(c2)--(c3);
+  \draw[line width=.6pt] (a1)--(B)--(O)--(a3)--cycle (B)--(c1)--(c3)--(O);
+  \draw[line width=2pt] (a1)--(B); \draw[line width=2pt] (O)--(c3);
+  \node[below] at (barycentric cs:a1=.5,B=.5) {$\alpha$}; \node[above right] at (barycentric cs:O=.5,c3=.5) {$\alpha$};
+  \node at (.42,.34) {$\beta$}; \node at (3.79,.95) {$\beta$};
+ \end{scope}
+ \begin{scope}[xshift=8.1cm,yshift=1.25cm]
+  \foreach \i in {0,...,4} \coordinate (p\i) at ({126-72*\i}:1.35);
+  \draw[line width=.6pt] (p0)--(p1)--(p2)--(p3)--(p4)--cycle;
+  \draw[line width=2pt] (p0)--(p1);
+  \draw[line width=1.1pt,dash pattern=on 4pt off 2pt] (p1)--(p2) (p4)--(p0);
+  \node[above] at (barycentric cs:p0=.5,p1=.5) {$\alpha$};
+  \node[right] at (barycentric cs:p1=.5,p2=.5) {\,new in $Z_1$}; \node[left] at (barycentric cs:p4=.5,p0=.5) {new in $Z_1$\,};
+ \end{scope}
+\end{tikzpicture}
+
+\smallskip
+\begin{minipage}{.9\linewidth}\small Left: an exact facet $Z$ with two corners cut off, one at each edge marked $\al$. Right: the pentagon that is excluded in \eqref{e:test}. The two lower sides are adjacent, so they cannot both be new in $Z_2$.\end{minipage}
+\end{center}
+
+\medskip\noindent\textit{The endpoint test.}
+Let $T$ be an edge of $J$ marked $\al$. Since $H/T$ is a triangle, $T$ lies in exactly three facets of $J$ and in three polygons of $J$, one for each pair of these facets. The polygons are ordinary, because no marked $R$ contains a marked $T$. Let $e$ be an end of $T$. In the exact cell $H/e$ the vertex $T$ is simple, and the three triangles at it are the three facets $D$ of $J$ at $T$. In the triangle of $D$ the side opposite to $T$ is the third polygon $R''$ of $D$ at $e$, next to the two polygons that contain $T$. By (i$'$) the polygon $R''$ is marked $\be$ exactly if the corner of $D/v$ at the end $e$ of $T$ has been cut off. By (ii) this happens for exactly one of the three facets. So
+\begin{equation}\label{e:end}
+\parbox{.86\linewidth}{\itshape at each end of $T$ exactly one of the three facets at $T$ has its corner cut off.}
+\end{equation}
+
+\medskip\noindent\textit{The contradiction.}
+Let $T$ be marked $\al$. By \eqref{e:test} the facets that belong to the two ends of $T$ in \eqref{e:end} are different. So two of the three facets at $T$ have a corner cut off at an end of $T$. Each of the three ordinary polygons at $T$ lies in two of the three facets, so in at least one of these two. So it has at least four sides.
+
+Now let $T_0$ be marked $\al$, let $Z$ be one of the three facets at $T_0$, and let $T_1$ be the other edge of $Z$ marked $\al$. By (i$'$) each of the four ordinary polygons of $Z$ contains $T_0$ or $T_1$. By the last paragraph, applied to $T_0$ and to $T_1$, all four have at least four sides. So every facet of the tetrahedron from which $Z$ arises has a corner that is cut off. Hence at least two corners are cut off. The opposite edges $T_0$ and $T_1$ divide the four corners into two pairs, and by \eqref{e:test} no pair is cut off completely. So exactly one end of $T_0$ and exactly one end of $T_1$ is cut off in $Z$.
+
+This holds for each of the three facets $Z$ at $T_0$, which gives three pairs of a facet at $T_0$ and an end of $T_0$ that is cut off in it. By \eqref{e:end} there are only two such pairs. This is a contradiction.
+
+\subsection{The distance to a cell that is not exact}\label{s:distance}
+
+Fix $v<H$ and $J=H/v$. A complete flag of $P$ through $v$ and $H$ is a complete flag of $J$. We say that a flag is \emph{in} the cell $H/e$ or $D/v$ if it contains $e$ or $D$. A \emph{move across a cell} replaces a flag in the cell by another flag in the same cell. So a move across $H/e$ keeps $v,e,H$ and a move across $D/v$ keeps $v,D,H$. By (iii) and its dual an exact cell contains at most $72$ flags.
+
+Start with any flag $\varphi$ in $J$, and suppose that all cells of $J$ that can be reached from $\varphi$ by at most five moves across exact cells are exact. Let $Z=D/v$ be the facet of $\varphi$. By (i$'$) it has an edge $T_0$ marked $\al$. The following cells can be reached. In each line we use that we can move within a facet to any of its vertices and within the figure of a vertex to any facet at this vertex.
+\begin{center}\small
+\begin{tabular}{@{}cl@{}}
+\toprule
+moves & cells that contain the new flag\\
+\midrule
+$0$ & the facet $Z$\\
+$1$ & the figures at the ends of $T_0$\\
+$2$ & all three facets at $T_0$\\
+$3$ & the figures at all vertices of these three facets\\
+$4$ & all facets at the marked edges of these three facets\\
+$5$ & the figures at all vertices of the facets in the previous line\\
+\bottomrule
+\end{tabular}
+\end{center}
+The proof in Section~\ref{s:fit} uses only cells in this list. It applies the endpoint test to the marked edges of the three facets at $T_0$. This needs the three facets at each such edge and the figures at its ends. It applies the polygon test to ordinary polygons that contain one of these edges. This needs the two facets that contain the polygon, which are facets at the edge, and the figures at vertices of the polygon. So we get a contradiction.
+
+Hence from every flag $\varphi$ we can reach a flag in a cell that is not exact, by at most five moves across exact cells: take a cell that is not exact and for which the number of moves is as small as possible. Now count backwards. By \eqref{e:bad} and its dual, at most $2\cdot480\cdot1.2\cdot10^7N$ flags are in a cell that is not exact. A given flag is in one figure $H/e$ and in one facet $D/v$. So there are at most $2\cdot72=144$ flags from which it can be reached by one move across an exact cell. Therefore
+\[
+ F(P)\le2\cdot480\cdot1.2\cdot10^7\sum_{j=0}^5144^j\;N(P)<7.2\cdot10^{20}\,N(P).
+\]
+This proves Theorem~\ref{t:six}.\hfill$\square$
+
+\section{Dimension seven}\label{s:seven}
+
+\begin{proof}[Proof of Theorem~\ref{t:seven}]
+Let $P$ be a seven-polytope. Every pair of a polygon and a three-dimensional face containing it extends to a complete flag, and different pairs give different flags. So $f_{23}\le F$. For the other bound, choose first an edge $e$ and one of its two ends. Then use Theorem~\ref{t:five} for the five-polytope $P/e$, whose polygons are the faces of dimension four that contain $e$. Then use $f_2(P/e)\le4f_1(P/e)$ from Theorem~\ref{t:polygons}, where the edges of $P/e$ are the three-dimensional faces that contain $e$. Finally a three-dimensional face has at most three times as many edges as polygons. This gives
+\[
+ F=2\sum_eF(P/e)\le864f_{14}\le3456f_{13}\le10368f_{23}.
+\]
+
+For $f_{23}=O(N^{4/3})$ we argue as Bondarenko and Poliakova do in dimension five. A face $X$ satisfies $X=P\cap\aff X$. So different faces have different affine hulls, and $T<R$ holds if and only if $\aff T\subset\aff R$. So $f_{23}$ counts incidences between at most $N$ planes and three-dimensional flats in $\R^7$. The number of incidences between $n$ flats of dimension $k$ and $n$ flats of dimension $k+1$ is $O(n^{4/3})$ \cite[Theorem~1 and Lemma~4]{kssy}. This follows from the Szemer\'edi--Trotter theorem: a generic affine subspace of codimension two meets the flats in distinct points and lines, and a generic projection to a plane keeps them distinct and keeps the incidences.
+\end{proof}
+
+The step from faces to flats cannot give a linear bound by itself, since the Szemer\'edi--Trotter bound is sharp for general points and lines. It forgets that all the flats come from one polytope.
+
+\section{A bound by one middle face number}\label{s:single}
+
+We prove Theorem~\ref{t:single}. From here on we use ranks: the rank of a face is its dimension plus one, and the empty face has rank zero. A complete flag of $P$ is the same as a maximal chain $\varnothing=C_0<C_1<\dots<C_r=P$ with $C_i$ of rank $i$. Let $C$ be a uniformly random maximal chain. All logarithms are natural, and $\Hh$ denotes Shannon entropy. For $i\le j$ let $W(i,j)$ be the expected logarithm of the number of maximal chains of the interval $[C_i,C_j]$. So $W(0,r)=\log F$. For given $C_i$ and $C_j$ the part of $C$ between them is uniformly distributed and independent of the rest. So for $i\le k\le j$
+\begin{equation}\label{e:W}
+ \Hh(C_k\mid C_i,C_j)=W(i,j)-W(i,k)-W(k,j).
+\end{equation}
+
+\emph{Flips.} For $0<i<r$ there are exactly two faces of rank $i$ between $C_{i-1}$ and $C_{i+1}$. Replacing $C_i$ by the other one is a bijection on the maximal chains. So the new chain is again uniformly distributed. We use flips in the following way. Flip at the ranks $i-1,i-2,\dots,1$ in this order. This changes $C_{i-1},\dots,C_1$ into $C'_{i-1},\dots,C'_1$, and
+\begin{equation}\label{e:flip}
+ C'_j\not\le C_{i-1}\qquad\text{for }1\le j\le i-1 .
+\end{equation}
+This is clear for $j=i-1$. If $C'_j\le C_{i-1}$ for a smaller $j$, then also $C'_{j+1}=C'_j\vee C_j\le C_{i-1}$, and we get a contradiction by induction. So $C'_1$ is a vertex of $C_i$ that does not lie in $C_{i-1}$, and it has the same distribution as $C_1$.
+
+\begin{lemma}\label{l:sign}
+Let $Q$ be a polytope of rank $n\ge2$, and let $p_v$ be the probability that a uniformly random complete flag of $Q$ contains the vertex $v$. Let $\Hh(p)$ be the entropy of this distribution. Then
+\[
+ \log F(Q)\le\tfrac12(n-1)\Hh(p)+\log(n!)+1 .
+\]
+\end{lemma}
+\begin{proof}
+Identify each vertex with its lift to homogeneous coordinates in $\R^n$. Order the vertices by decreasing $p_v$, with ties broken in a fixed way. In each face of rank $i$ choose a basis of $i$ vertices greedily in this order. For a complete flag $C$ and $1\le i\le n$ let $s_i$ be the first member of the basis of $C_i$ that does not lie in $C_{i-1}$. Then $s_1,\dots,s_n$ is a basis of $\R^n$ and $s_1,\dots,s_{i}$ span the span of $C_i$. Record the position of $s_i$ in the basis of $C_i$. The string of these positions has at most $n!$ values.
+
+The vertex $s_i$ comes first among all vertices of $C_i$ outside $C_{i-1}$. Indeed, the members of the basis before $s_i$ lie in $C_{i-1}$. A vertex $w$ of $C_i$ before $s_i$ in the order that is not in the basis was rejected because it is in the span of these. So it is in $C_i\cap\Span C_{i-1}=C_{i-1}$. By \eqref{e:flip} there is a vertex of $C_i$ outside $C_{i-1}$ with the distribution $p$. Therefore, also for $i=1$,
+\begin{equation}\label{e:EH}
+ \EE[-\log p_{s_i}]\le\Hh(p).
+\end{equation}
+
+Fix a generic vector $x\in\R^n$. For a flag write $x=\sum c_is_i$. All $c_i$ are nonzero. Let $U_+$ be the set of $s_i$ with $i\le n-1$ and $c_i>0$, and $U_-$ the set of $s_i$ with $i\le n-1$ and $c_i<0$. We claim that $U_+$ and the string determine the flag, and that $U_-$ and the string determine it too. Let $C\ne C'$ be flags with the same string, and let $j-1$ be the highest rank at which they differ. Then $s_i=s'_i$ for $i\ge j$. Project $x$ along the span of $s_{j+1},\dots,s_n$ to the span of $C_j=C'_j$. The result $x_j$ is the same for both flags, and $x_j=\sum_{i\le j}c_is_i=\sum_{i\le j}c'_is'_i$. Let $\lambda$ be the linear form on the span of $C_j$ that vanishes on the facet $C_{j-1}$ and satisfies $\lambda(s_j)=1$. It is nonnegative on $C_j$. Define $\lambda'$ in the same way for $C'_{j-1}$. Then $\lambda(x_j)=c_j$ and $\lambda'(x_j)=c'_j$. These are different, since $\lambda\ne\lambda'$ and $x$ is generic. By symmetry let $c_j<c'_j$. Then
+\[
+ 0<(\lambda'-\lambda)(x_j)=\sum_{i<j}c_i\lambda'(s_i)=-\sum_{i<j}c'_i\lambda(s'_i),
+\]
+because $\lambda'-\lambda$ vanishes at $s_j=s_j'$. So there is an $i<j$ with $c_i>0$ and $\lambda'(s_i)>0$. This $s_i$ is in $U_+$ for $C$. It is not in $C'_{j-1}$, so it is none of $s'_1,\dots,s'_{j-1}$, and it is none of $s_j,\dots,s_n$. So it is not in $U_+$ for $C'$. In the same way there is an $i<j$ with $c'_i<0$ and $\lambda(s'_i)>0$, and $s'_i$ is in $U_-$ for $C'$ but not for $C$. This proves the claim.
+
+For sets $U$ of vertices, $\sum_U\prod_{v\in U}p_v=\prod_v(1+p_v)\le e$. So by Gibbs' inequality a random set $U$ has entropy at most $1+\EE\sum_{v\in U}(-\log p_v)$. By the claim $\log F(Q)\le\log(n!)+1+\EE\sum_{v\in U_+}(-\log p_v)$, and the same holds for $U_-$. Add the two bounds, use \eqref{e:EH} for $i\le n-1$, and divide by two.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{t:single}]
+Put $L_k=W(0,k)$ and $c=\log(4\,r!)$. Let $3\le k\le r$. Apply Lemma~\ref{l:sign} to the polar of each face of rank $k$. The distribution of the vertex becomes the distribution of $C_{k-1}$ for given $C_k$, and by \eqref{e:W} its mean entropy is $L_k-L_{k-1}$. So
+\[
+ L_k\le\tfrac12(k-1)(L_k-L_{k-1})+\log(k!)+1 .
+\]
+Since $\log(k!)+1\le c$, this gives $(k-1)(L_{k-1}-c)\le(k-3)(L_k-c)$. With $a_k=(k-1)(k-2)$ we get by iteration, for $2\le x\le r$,
+\[
+ L_x-c\le\frac{a_x}{a_r}(\log F-c).
+\]
+The same argument for the polar polytope gives $W(x,r)-c\le\frac{a_{r-x}}{a_r}(\log F-c)$ for $x\le r-2$. By \eqref{e:W} with $i=0$, $j=r$ and $k=x$ we have $\log f_{x-1}\ge\Hh(C_x)=\log F-L_x-W(x,r)$. Now $a_r=a$ and $a_r-a_x-a_{r-x}=2x(r-x)-2=D$. So
+\[
+ a\log f_{x-1}\ge a\log F-2ac-(a-D)(\log F-c)=D\log F-(a+D)c .
+\]
+This is the first assertion. For $x=\lfloor r/2\rfloor$ we have $x(r-x)=\lfloor r^2/4\rfloor$. If $r=d+1$ is even, $a/D=2(r-1)(r-2)/(r^2-4)=2-6/(r+2)$. If $r$ is odd, $a/D=2(r-1)(r-2)/(r^2-5)=2-(6r-14)/(r^2-5)$.
+\end{proof}
+
+\section{A bound for lattices}\label{s:lattice}
+
+We prove Theorem~\ref{t:lattice}. Let $\Lambda$ be as in the theorem, with least element $C_0$ and greatest element $C_r$. We keep the notation of Section~\ref{s:single} for a uniformly random maximal chain $C$ of $\Lambda$, and we write $F$ for the number of maximal chains. The properties \eqref{e:W} and \eqref{e:flip} hold as before, with the same proofs, and so do their duals and their versions for intervals. Every interval of $\Lambda$ has the property in the theorem, too. Put
+\[
+ A(i,j)=W(i,j)-\log((j-i)!).
+\]
+
+\begin{lemma}[{\cite[Proposition~C]{bp}}]\label{l:step}
+Let $[a,b]$ be an interval of rank $s\ge1$ and let $w_v>0$ be weights on its atoms. For a coatom $J$ let $Z_J$ be the sum of $w_v$ over all atoms $v\not\le J$. Let $V$ and $J_0$ be the atom and the coatom of a uniformly random maximal chain of $[a,b]$. Then
+\[
+ \EE\log Z_{J_0}\ge\EE\log w_V+\Hh(V)-\log s .
+\]
+\end{lemma}
+\begin{proof}
+For $s=1$ we have $V=b$ and $J_0=a$, and both sides are equal. Let $s\ge2$. By \eqref{e:flip}, for each chain with coatom $J_0$ the flips give an atom $V'\not\le J_0$ with the same distribution as $V$. The dual shows that for every atom $v$ there is a coatom $J\not\ge v$. So $c_v=\min_{J\not\ge v}Z_J$ is defined, and $\EE\log Z_{J_0}\ge\EE\log c_{V'}=\EE\log c_V$.
+
+We claim $\sum_vw_v/c_v\le s$. Start with $G=b$. While $G\ne a$, choose a coatom $J\not\ge G$ with the smallest $Z_J$. Every coatom that misses an atom $v\le G$ does not contain $G$. So $c_v=Z_J$ for all atoms $v\le G$ with $v\not\le J$, and these $v$ contribute at most one to the sum. Replace $G$ by $G\wedge J$, which has smaller rank. After at most $s$ steps $G=a$ and all atoms have been counted. This proves the claim. With $p_v$ the probability of $V=v$, Jensen's inequality gives
+\[
+ \EE\log\frac{w_V}{c_Vp_V}\le\log\sum_v\frac{w_v}{c_v}\le\log s . \qedhere
+\]
+\end{proof}
+
+For $0\le i\le x\le j\le r$ put $k=i+j-x$, and let $Z(i,x,j)$ be the sum of the probabilities $\Pr(C_k=Y)$ over all $Y$ of rank $k$ with
+\[
+ Y\wedge C_x=C_i\quad\text{and}\quad Y\vee C_x=C_j .
+\]
+In the sum $Y$ runs over $\Lambda$, and $C_i,C_x,C_j$ come from the random chain. Put $z(i,x,j)=\EE\log Z(i,x,j)$.
+
+\begin{lemma}\label{l:moves}
+All $Z(i,x,j)$ are positive. For $x<j$
+\[
+ z(i,x,j)\ge z(i+1,x+1,j)+A(i,x+1)-A(i+1,x+1),
+\]
+and for $i<x$
+\[
+ z(i,x,j)\ge z(i,x-1,j-1)+A(x-1,j)-A(x-1,j-1).
+\]
+\end{lemma}
+\begin{proof}
+If $x=j$, then $k=i$ and $Y=C_i$ is the only solution. It has positive probability. Let $x<j$. Let $u$ be an atom of $[C_i,C_{x+1}]$ with $u\not\le C_x$. Then $u\wedge C_x=C_i$ and $u\vee C_x=C_{x+1}$. Replace the part of the chain between $C_i$ and $C_{x+1}$ by a chain through $u$. If $Y$ is a solution for the new chain and $(i+1,x+1,j)$, so that $Y\wedge C_{x+1}=u$ and $Y\vee C_{x+1}=C_j$, then $Y\wedge C_x=u\wedge C_x=C_i$. Also $Y\vee C_x\ge u\vee C_x=C_{x+1}$, so $Y\vee C_x=C_j$. The rank of $Y$ is the same number $k$. So $Y$ is a solution for the old chain and $(i,x,j)$. Different $u$ give different $Y$, since $u=Y\wedge C_{x+1}$. Let $w_u$ be the value of $Z(i+1,x+1,j)$ for the new chain. It depends only on $u$, $C_{x+1}$ and $C_j$. By induction on $j-x$ it is positive, and we have shown that $Z(i,x,j)\ge\sum_{u\not\le C_x}w_u$. Such $u$ exist by \eqref{e:flip}. So $Z(i,x,j)>0$.
+
+Given the chain outside the interval $[C_i,C_{x+1}]$, its part inside is uniformly distributed, with atom $C_{i+1}$ and coatom $C_x$. Lemma~\ref{l:step} for this interval, averaged over the outside part, gives
+\[
+ z(i,x,j)\ge z(i+1,x+1,j)+\Hh(C_{i+1}\mid C_i,C_{x+1})-\log(x+1-i).
+\]
+By \eqref{e:W} this is the first inequality. The second is the first one for the opposite lattice.
+\end{proof}
+
+\begin{lemma}\label{l:cut}
+Let $i<x<j$ with $x-i=j-x$. Then
+\[
+ \Hh(C_i\mid C_0,C_x)+\Hh(C_j\mid C_x,C_r)+A(i,x+1)+A(x,j)\le\Hh(C_x).
+\]
+\end{lemma}
+\begin{proof}
+Apply the two inequalities of Lemma~\ref{l:moves} alternately, starting with the first. One pair of steps goes from $(i,x,j)$ to $(i+1,x,j-1)$ and gains
+\[
+ A(i,x+1)-A(i+1,x+1)+A(x,j)-A(x,j-1).
+\]
+After $x-i$ pairs we reach $(x,x,x)$. The gains add up to $A(i,x+1)+A(x,j)$, because $A(x,x+1)=A(x,x)=0$. For $(x,x,x)$ the only solution is $Y=C_x$, so $z(x,x,x)=-\Hh(C_x)$. Hence $z(i,x,j)\ge-\Hh(C_x)+A(i,x+1)+A(x,j)$.
+
+On the other hand fix $C_x$. For different pairs $(C_i,C_j)$ the sets of solutions $Y$ are disjoint, so the values $Z$ of all pairs add up to at most $1$. For given $C_x$ the faces $C_i$ and $C_j$ are independent, so the pair has entropy $\eta=\Hh(C_i\mid C_x)+\Hh(C_j\mid C_x)$ on average. By Gibbs' inequality $z(i,x,j)\le-\eta$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{t:lattice}]
+Let $x=\lfloor r/2\rfloor$ and use Lemma~\ref{l:cut} with $i=0$ and $j=2x$. By \eqref{e:W} we have $\Hh(C_{2x}\mid C_x,C_r)+W(x,2x)=W(x,r)$, since $r-2x\le1$ and so $W(2x,r)=0$. Put $\Lambda_0=\log|\Lambda|$. Then
+\begin{equation}\label{e:extra}
+ W(0,x+1)+W(x,r)\le\Lambda_0+\log((x+1)!\,x!)\le\Lambda_0+\log(r!),
+\end{equation}
+where the last step uses $\binom{2x}x\ge x+1$. Also \eqref{e:W} gives
+\begin{equation}\label{e:middle}
+ \log F-\Lambda_0\le\log F-\Hh(C_x)=W(0,x)+W(x,r).
+\end{equation}
+
+Put $S_i=W(0,i)+W(r-i,r)$. We claim that $S_{i+1}-S_i$ is nondecreasing in $i$. By symmetry it is enough to show this for $L_i=W(0,i)$. By \eqref{e:W} $L_i-L_{i-1}=\Hh(C_{i-1}\mid C_i)$. Flip the chain at rank $i$ to get $C'_i$. Then $C_{i-1}=C_i\wedge C'_i$. Since $C_{i-1}$ and $C_{i+1}$ are independent for given $C_i$,
+\[
+ \Hh(C_{i-1}\mid C_i)=\Hh(C_{i-1}\mid C_i,C_{i+1})\le\Hh(C'_i\mid C_i,C_{i+1})\le\Hh(C'_i\mid C_{i+1})=\Hh(C_i\mid C_{i+1}).
+\]
+The last expression is $L_{i+1}-L_i$. This proves the claim. We also have $S_2=2\log2$.
+
+Let $\theta=S_{x+1}-S_x$. Add \eqref{e:middle} to its version for the opposite lattice, and do the same with \eqref{e:extra}. This gives
+\[
+ 2\log F-2\Lambda_0\le S_x+S_{r-x},\qquad S_{x+1}+S_{r-x}\le2\Lambda_0+2\log(r!).
+\]
+So $\theta\le4\Lambda_0+2\log(r!)-2\log F$. Here $r-x$ is $x$ or $x+1$. By the claim $S_x\le2\log2+(x-2)\theta$, and in both cases $S_x+S_{r-x}\le4\log2+(r-4)\theta$. Hence
+\[
+ 2\log F-2\Lambda_0\le4\log2+(r-4)\bigl(4\Lambda_0+2\log(r!)-2\log F\bigr).
+\]
+Collecting terms and using $2\log2\le\log(r!)$ we get $(r-3)\log F\le(2r-7)\Lambda_0+(r-3)\log(r!)$. Since $\frac{2r-7}{r-3}=2-\frac1{r-3}$, this is the assertion.
+\end{proof}
+
+\section{What has been checked, and what is open}\label{s:scope}
+
+\textbf{Lean.} The Lean~4 files that accompany this paper prove the following statements, from the standard axioms of Lean and Mathlib only. A polytope is the convex hull of a finite set of points in a real normed space of finite dimension, and its faces are its nonempty convex extreme subsets.
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \texttt{Barany.five\_intrinsic}: $F\le432f_2$ for polytopes of dimension five (first part of Theorem~\ref{t:five}). The formal proof replaces the planarity of the graphs by a sweep of the three-polytope with a linear function, which gives the bounds $3v$ and $2v$ directly.
+\item \texttt{Barany.single\_rank\_intrinsic} and \texttt{Barany.sign\_power}: Theorem~\ref{t:single}, for each $x$, and for $x=\lfloor r/2\rfloor$ with $f_{x-1}$ replaced by $N$.
+\item \texttt{Wider.power}: Theorem~\ref{t:lattice}. \texttt{Barany.subquadratic}: its consequence for a $d$-polytope in a $d$-dimensional space, $F^{d-2}\le((d+1)!)^{d-2}(N+1)^{2d-5}$.
+\end{itemize}
+The bound $F<204N$, the corollary in Section~\ref{s:five}, everything in Sections~\ref{s:polygons}--\ref{s:cells} and Theorem~\ref{t:seven} are not checked in Lean. In particular the proof in dimension six is an ordinary proof that uses the published theorem of Karu.
+
+\smallskip\textbf{Programs.} Small exact programs test the identities and inequalities of Sections~\ref{s:five}, \ref{s:count} and \ref{s:seven} on $46$ polytopes of dimension five to seven, Lemma~\ref{l:inject} by computing ranks for $15$ five-polytopes, and the finite combinatorics and the constants of Section~\ref{s:cells}. They are tests of the text and not part of the proofs.
+
+\smallskip\textbf{Open.} We do not know whether \eqref{e:question} holds in any dimension $d\ge7$. For $d=7$ it would be enough to bound $f_{23}$ by a constant times $N$. The argument for dimension six starts from the inequality $f_{03}\le4f_{02}$, which compares two counts that already contain a vertex. We have no replacement for it in dimension seven.
+
+\section*{Contributions and use of AI}
+
+The mathematics was found and written by AI systems run by Mack Grenfell. GPT-6.3 Astra, working in Codex, found the theorems and their proofs, wrote the first drafts and wrote the Lean files. Claude Opus 5.6 merged the drafts into this paper, derived the proofs again line by line, worked out the explicit constant in dimension six and wrote the test programs. A separate session of Claude Opus 5.6 read the proof in dimension six and found no gap. No person has checked the proofs. The paper has not been peer reviewed.
+
+\begingroup\small\raggedright
+\begin{thebibliography}{10}
+\bibitem{bb} M. M. Bayer and L. J. Billera, \emph{Counting faces and chains in polytopes and posets}, in: Combinatorics and Algebra, Contemp. Math. \textbf{34}, Amer. Math. Soc., 1984, 207--252.
+\bibitem{bp} A. Bondarenko and D. Poliakova, \emph{Flags, faces and Kalai's $3^d$ conjecture}, \arx{2612.40105}v1, 24 December 2026.
+\bibitem{braden} T. Braden, \emph{Remarks on the combinatorial intersection cohomology of fans}, Pure Appl. Math. Q. \textbf{2} (2006), 1149--1186. \arx{math/0511488}.
+\bibitem{kalaiblog} G. Kalai, \emph{Five open problems regarding convex polytopes}, Combinatorics and more, 7 May 2008, with an update of 29 July. \href{https://gilkalai.wordpress.com/2008/05/07/five-open-problems-regarding-convex-polytopes/}{Blog post}.
+\bibitem{birthday} G. Kalai, \emph{Problems for Imre B\'ar\'any's birthday}, in: Discrete Geometry and Convexity in Honour of Imre B\'ar\'any, Budapest, 2017, 59--65. \href{https://gilkalai.wordpress.com/wp-content/uploads/2017/05/imre.pdf}{Author's copy}.
+\bibitem{kssy} S. Kalia, M. Sharir, N. Solomon and B. Yang, \emph{Generalizations of the Szemer\'edi--Trotter theorem}, Discrete Comput. Geom. \textbf{55} (2016), 571--593. \arx{1408.5915}.
+\bibitem{karu} K. Karu, \emph{Hard Lefschetz theorem for nonrational polytopes}, Invent. Math. \textbf{157} (2004), 419--447. \dto{10.1007/s00222-004-0358-3}. We cite the numbering of \arx{math/0112087}v4.
+\bibitem{lee} C. W. Lee, \emph{Generalized stresses and motions}, in: Polytopes: Abstract, Convex and Computational, Kluwer, 1994, 249--271.
+\end{thebibliography}
+\endgroup
+\end{document}

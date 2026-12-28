@@ -1,0 +1,81 @@
+def Barany.PolygonSet : {V : Type} → [inst : NormedAddCommGroup V] → [NormedSpace ℝ V] → Set V → Type :=
+fun {V} [NormedAddCommGroup V] [NormedSpace ℝ V] P =>
+  { S // S.Nonempty ∧ Convex ℝ S ∧ IsExtreme ℝ P S ∧ Module.finrank ℝ ↥(affineSpan ℝ S).direction = 2 }
+@Barany.five_intrinsic : ∀ {V : Type} [inst : NormedAddCommGroup V] [inst_1 : NormedSpace ℝ V] [FiniteDimensional ℝ V]
+  {P : Set V},
+  (∃ W, P = (convexHull ℝ) ↑W) →
+    Module.finrank ℝ ↥(affineSpan ℝ P).direction = 5 →
+      Nat.card (Kalai.Hull.ProperFlags P 5) ≤ 432 * Nat.card (Barany.PolygonSet P)
+def Kalai.Hull.ProperFlags : {E : Type} → [inst : NormedAddCommGroup E] → [NormedSpace ℝ E] → Set E → ℕ → Type :=
+fun {E} [NormedAddCommGroup E] [NormedSpace ℝ E] P d =>
+  { C //
+    StrictMono C ∧
+      ∀ (i : Fin d),
+        (C i).Nonempty ∧
+          C i ⊂ P ∧ Convex ℝ (C i) ∧ IsExtreme ℝ P (C i) ∧ Module.finrank ℝ ↥(affineSpan ℝ (C i)).direction = ↑i }
+def Kalai.Hull.ordinaryCount : {E : Type} → [inst : NormedAddCommGroup E] → [NormedSpace ℝ E] → Set E → ℕ :=
+fun {E} [NormedAddCommGroup E] [NormedSpace ℝ E] P => Nat.card { S // S.Nonempty ∧ Convex ℝ S ∧ IsExtreme ℝ P S }
+@Barany.five : ∀ {V : Type} [inst : NormedAddCommGroup V] [inst_1 : NormedSpace ℝ V] [FiniteDimensional ℝ V]
+  {P : Set V},
+  (∃ S, P = (convexHull ℝ) ↑S) →
+    (interior P).Nonempty →
+      Module.finrank ℝ V = 5 → Nat.card (Kalai.Hull.ProperFlags P 5) ≤ 432 * Kalai.Hull.ordinaryCount P
+@Barany.polygon_bound : ∀ {L : Type} [inst : Lattice L] [inst_1 : BoundedOrder L] [inst_2 : Fintype L]
+  {g : Kalai.Grading L 6} {E : Type} [inst_3 : AddCommGroup E] [inst_4 : Module ℝ E] [FiniteDimensional ℝ E]
+  (r : g.Realization E), g.flags ≤ 432 * (Barany.polygons g).card
+'Barany.corners' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Barany.sparse_of_sweep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Barany.figure_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Barany.flags_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Barany.pq_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Barany.band_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Barany.polygon_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Barany.lattice_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Barany.five' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Barany.five_intrinsic' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Wider.power : ∀ {L : Type u_1} [inst : Lattice L] [inst_1 : BoundedOrder L] [inst_2 : Fintype L] {r : ℕ}
+  (g : Kalai.Grading L r), 4 ≤ r → g.flags ^ (r - 3) ≤ r.factorial ^ (r - 3) * Fintype.card L ^ (2 * r - 7)
+@Barany.subquadratic : ∀ {V : Type} [inst : NormedAddCommGroup V] [inst_1 : NormedSpace ℝ V] [FiniteDimensional ℝ V]
+  {P : Set V} {d : ℕ},
+  (∃ S, P = (convexHull ℝ) ↑S) →
+    (interior P).Nonempty →
+      Module.finrank ℝ V = d →
+        3 ≤ d →
+          Nat.card (Kalai.Hull.ProperFlags P d) ^ (d - 2) ≤
+            (d + 1).factorial ^ (d - 2) * (Kalai.Hull.ordinaryCount P + 1) ^ (2 * d - 5)
+'Kalai.Grading.pair_extended' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wider.power_log' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wider.power' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Barany.subquadratic' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Barany.RankFaces : {V : Type} → [inst : NormedAddCommGroup V] → [NormedSpace ℝ V] → Set V → ℕ → Type :=
+fun {V} [NormedAddCommGroup V] [NormedSpace ℝ V] P k =>
+  { S // S.Nonempty ∧ Convex ℝ S ∧ IsExtreme ℝ P S ∧ Module.finrank ℝ ↥(affineSpan ℝ S).direction = k }
+def SignBound.A : ℕ → ℕ :=
+fun r => (r - 1) * (r - 2)
+def SignBound.D : ℕ → ℕ → ℕ :=
+fun r x => 2 * x * (r - x) - 2
+def SignBound.scale : ℕ → ℕ :=
+fun r => 4 * r.factorial
+@Barany.single_rank_intrinsic : ∀ {V : Type} [inst : NormedAddCommGroup V] [inst_1 : NormedSpace ℝ V]
+  [FiniteDimensional ℝ V] {d x : ℕ} {P : Set V},
+  (∃ W, P = (convexHull ℝ) ↑W) →
+    Module.finrank ℝ ↥(affineSpan ℝ P).direction = d →
+      2 ≤ x →
+        x + 2 ≤ d + 1 →
+          Nat.card (Kalai.Hull.ProperFlags P d) ^ SignBound.D (d + 1) x ≤
+            SignBound.scale (d + 1) ^ (SignBound.A (d + 1) + SignBound.D (d + 1) x) *
+              Nat.card (Barany.RankFaces P (x - 1)) ^ SignBound.A (d + 1)
+@Barany.sign_power : ∀ {V : Type} [inst : NormedAddCommGroup V] [inst_1 : NormedSpace ℝ V] [FiniteDimensional ℝ V]
+  {P : Set V} {d : ℕ},
+  (∃ W, P = (convexHull ℝ) ↑W) →
+    Module.finrank ℝ ↥(affineSpan ℝ P).direction = d →
+      3 ≤ d →
+        Nat.card (Kalai.Hull.ProperFlags P d) ^ SignBound.D (d + 1) ((d + 1) / 2) ≤
+          SignBound.scale (d + 1) ^ (SignBound.A (d + 1) + SignBound.D (d + 1) ((d + 1) / 2)) *
+            Kalai.Hull.ordinaryCount P ^ SignBound.A (d + 1)
+'Kalai.Grading.Realization.short_coloring' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Kalai.Grading.Realization.short_up' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SignBound.telescope' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SignBound.single_rank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Barany.single_rank_intrinsic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Barany.sign_power' depends on axioms: [propext, Classical.choice, Quot.sound]
