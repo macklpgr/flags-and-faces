@@ -1,5 +1,7 @@
 # Bárány's question on flags and faces of polytopes: dimensions five and six
 
+[Hexagon 2612.10434](https://hexagonmath.org/2612.10434) · [interactive page](https://onlytheorems.com/paper/flags-and-faces)
+
 A complete flag of a convex polytope of dimension d is a chain of faces, one of each dimension 0, 1, …, d−1. Let F be the number of complete flags and N the number of nonempty faces, including the polytope itself. Bárány asked whether F ≤ C·N, where C depends only on d.
 
 This was known for d ≤ 4. The paper proves it for d = 5 and d = 6.
