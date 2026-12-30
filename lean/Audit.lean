@@ -1,6 +1,7 @@
 import Five.Sharp
 import Six.Degrees
 import Six.Polygons
+import Six.SelectedPolygons
 import Wider.Main
 import Rank.Main
 import Six.Final
@@ -154,6 +155,7 @@ is assumed in the residual or local degree bounds. -/
 #check @SixFlags.Cubic.configuration_iff
 #check @SixFlags.polygon_inequality
 #check @SixFlags.five_polygons
+#check @SixFlags.selected_polygons
 #check @SixFlags.six_of_five_polygons
 #print SixFlags.LocalDegrees
 #check @SixFlags.six_of_local_degrees
@@ -176,6 +178,7 @@ is assumed in the residual or local degree bounds. -/
 #print axioms SixFlags.Spokes.count_of_geometry
 #print axioms SixFlags.polygon_inequality
 #print axioms SixFlags.five_polygons
+#print axioms SixFlags.selected_polygons
 #print axioms SixFlags.six_of_five_polygons
 #print axioms SixFlags.degree_figure
 #print axioms SixFlags.shadow_of_degrees
