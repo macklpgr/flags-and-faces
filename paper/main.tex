@@ -52,11 +52,11 @@
 \begingroup\setlength{\parindent}{0pt}
 {\fontsize{22}{27}\selectfont\bfseries B\'ar\'any's question on flags and faces\\ of polytopes: dimensions five and six\par}
 \vspace{8pt}
-{\large Mack Grenfell\hfill{\normalsize 29 December 2026, version 3}\par}
+{\large Mack Grenfell\hfill{\normalsize 30 December 2026, version 4}\par}
 \endgroup\vspace{11pt}
 \noindent
 \begingroup\small\textbf{Abstract.}
-Let $F(P)$ be the number of complete flags of a convex $d$-polytope $P$ and $N(P)$ the number of its nonempty faces. B\'ar\'any asked whether $F(P)\le C_dN(P)$ for a constant $C_d$ depending only on $d$. This is known for $d\le4$. We prove it for $d=5$ and $d=6$. In dimension five $F\le432f_2$, where $f_2$ is the number of polygonal faces, and $F<204N$. The proof counts one set of incidences by two families of planar graphs. In dimension six $F\le10^{17}N$. Here the main tool is an inequality for five-polytopes: any set of polygonal faces is at most four times as large as the set of their edges. We prove it with Karu's hard Lefschetz theorem for nonrational polytopes, and a second time from first principles. If the linear bound failed, this inequality would be nearly an equality at most places, and that forces two incompatible patterns of truncated tetrahedra. The question remains open for every $d\ge7$. There we prove weaker bounds: $F=O(N^{4/3})$ for $d=7$, and $F=O_d(N^{c_d})$ with an explicit $c_d<2$ for every $d$. Lean checks both bounds in dimension five and the bounds for general $d$. It checks $F\le10^{17}N$ in dimension six assuming $f_2\le4f_1$ for every five-polytope. That input is proved on paper only.
+Let $F(P)$ be the number of complete flags of a convex $d$-polytope $P$ and $N(P)$ the number of its nonempty faces. B\'ar\'any asked whether $F(P)\le C_dN(P)$ for a constant $C_d$ depending only on $d$. This is known for $d\le4$. We prove it for $d=5$ and $d=6$. In dimension five $F\le432f_2$, where $f_2$ is the number of polygonal faces, and $F<204N$. The proof counts one set of incidences by two families of planar graphs. In dimension six $F\le10^{17}N$. Here the main tool is an inequality for five-polytopes: any set of polygonal faces is at most four times as large as the set of their edges. We prove it with Karu's hard Lefschetz theorem for nonrational polytopes, and a second time from first principles. If the linear bound failed, this inequality would be nearly an equality at most places, and that forces two incompatible patterns of truncated tetrahedra. The question remains open for every $d\ge7$. There we prove weaker bounds: $F=O(N^{4/3})$ for $d=7$, and $F=O_d(N^{c_d})$ with an explicit $c_d<2$ for every $d$. Lean checks the bounds in dimensions five and six, the inequality for arbitrary sets of polygons and the bounds for general $d$.
 \par\endgroup
 
 \section{Results}\label{s:results}
@@ -123,7 +123,7 @@ dimension & stated in \cite{bp} & this paper & proof\\
 $\le4$ & $O(N)$ & &\\
 $5$ & $O(N^{4/3})$ & $F<204N$ & Section~\ref{s:five}, both bounds in Lean\\
 $6$ & $O(N^3)$, exponent $2$ mentioned & $O(N)$ & Sections~\ref{s:polygons}--\ref{s:cells}, Appendix~\ref{s:elementary},\\
- & & & in Lean if $f_2\le4f_1$ in dimension $5$\\
+ & & & in Lean with $C_6=10^{17}$\\
 $7$ & same & $O(N^{4/3})$ & Section~\ref{s:seven}\\
 $\ge8$ & $O(N^4)$, exponent $2$ mentioned & $O(N^{c_d})$, $c_d<2$ & Section~\ref{s:single}, in Lean\\
 \bottomrule
@@ -755,31 +755,35 @@ Collecting terms and using $2\log2\le\log(r!)$ we get $(r-3)\log F\le(2r-7)\Lamb
 \item \texttt{Barany.single\_rank\_intrinsic} and \texttt{Barany.sign\_power}: Theorem~\ref{t:single}, for each $x$, and for $x=\lfloor r/2\rfloor$ with $f_{x-1}$ replaced by $N$.
 \item \texttt{Wider.power}: Theorem~\ref{t:lattice}. \texttt{Barany.subquadratic}: its consequence for a $d$-polytope in a $d$-dimensional space, $F^{d-2}\le((d+1)!)^{d-2}(N+1)^{2d-5}$.
 \end{itemize}
-The manifold corollary in Section~\ref{s:five} and Theorem~\ref{t:seven} are outside this verification.
+The manifold corollary in Section~\ref{s:five} and the argument of Theorem~\ref{t:seven} are outside this verification. A \href{https://github.com/macklpgr/seven-sixths-flags}{separate paper} improves the exponent for $d=7$ to $7/6$.
 
-\smallskip\textbf{The missing step.} The inequality $f_2\le4f_1$ for every real five-polytope is proved on paper in Section~\ref{s:polygons} and Appendix~\ref{s:elementary}. It remains an assumption in the general Lean proof in dimension six. For a chosen family of polygons, \texttt{SixFlags.subset\_intrinsic} deduces Theorem~\ref{t:polygons} from the cubic coefficient equations in the proof of Lemma~\ref{l:inject}. Lean counts only the edges of the chosen polygons and cancels their diagonals. Existence of the coefficients is not verified.
+\smallskip\textbf{The polygon inequality.} For Theorem~\ref{t:polygons}, Lean triangulates each polygon by joining its centre to its vertices. Each old edge supplies four parameters and each new spoke one. There is one equation per triangle. On an $m$-gon the $m$ new spokes account for all $m$ triangles, but their parameters admit a nonzero change preserving every equation. These changes are independent for distinct polygons.
 
-Here is how the two formulations of the missing step agree. Lift each generator $p_i$ of a finite hull to $(p_i,1)$. The generators on a face recover it by convex hull. On their linear span the map $(x,t)\mapsto x-tp_i$, with $p_i$ any generator on the face, has image the direction space of that face and kernel the line through $(p_i,1)$. Thus each nonempty face has rank one greater than its affine dimension. Conversely, for vectors $v_i$ of height $h(v_i)=1$, choose linear coordinates $A$. The maps $v\mapsto(Av,h(v))$ and $(x,t)\mapsto A^{-1}x$ take the two configurations into one another. They preserve exposed index sets and their ranks. This proves the equivalence even in a larger ambient space (\texttt{SixFlags.Cubic.configuration\_iff}).
+The key is that arbitrary right hand sides can be prescribed. For this the proof uses a fan whose maximal cones correspond to an edge in a polygon in a three-face in a facet. A cone has the two endpoints of the edge and the three face centres as rays. A signed determinant formula gives the trace pairing. At an original vertex the index bound passes from strictly convex support functions to a limit. To control the kernel at the limit, restrict twice along a common wall to a two-dimensional fan. At a polygon centre the contribution to the pairing vanishes. Together these facts give surjectivity (\texttt{SixFlags.Spokes.readout\_surjective}).
+
+For any family $U$ prescribe the right hand sides on its triangles and extend by zero. The selected equations use only the spokes of $U$ and the distinct old edges $\partial U$ of its polygons. If $s$ is the number of these spokes, rank and nullity give $s+|U|\le s+4|\partial U|$. This proves \texttt{SixFlags.selected\_polygons}. For all polygons we obtain \texttt{SixFlags.five\_polygons}, the inequality $f_2\le4f_1$.
+
+\smallskip\textbf{Ordinary and homogeneous faces.} Lifting $p_i$ to $(p_i,1)$ raises the dimension of every nonempty face by one when we count linear rank. Conversely we can put any configuration of height one in these coordinates. Both maps preserve the exposed index sets, even with redundant generators (\texttt{SixFlags.Cubic.configuration\_iff}).
 
 \smallskip\textbf{Dimension six.} Put $C=10^{17}$. The formal count uses four moves as in Section~\ref{s:distance}. At a marked edge the test uses the figures at its two ends and the facets through that edge. There is no need to inspect every vertex of each new facet.
 \begin{itemize}\setlength{\itemsep}{1pt}
-\item \texttt{SixFlags.six\_of\_configuration} and \texttt{SixFlags.six\_of\_five\_polygons} give $F\le C N$ assuming the homogeneous and ordinary versions of $f_2\le4f_1$, respectively.
+\item \texttt{SixFlags.six\_of\_five\_polygons} gives $F\le C N$ for every real six-polytope. It applies the polygon inequality to vertex figures and to their counterparts in the dual.
 \item \texttt{SixFlags.six\_residual} gives $F\le C B$ for every real six-polytope, where
 \[B=\max\bigl(N,\ f_2+\lceil[f_{03}-4f_{02}]_+/6\rceil,\ f_3+\lceil[f_{25}-4f_{35}]_+/6\rceil\bigr).\]
 By Theorem~\ref{t:polygons} applied to vertex figures and dually, $B=N$.
 \item \texttt{SixFlags.six\_intrinsic} gives $F\le144f_{23}$ without any extra hypothesis.
 \end{itemize}
-For an example where the two incidence estimates can be checked directly, suppose each edge lies in at most $13$ polygons and each four-face has at most $13$ facets. Every vertex in the five-dimensional figures under consideration has degree $d_v\le13$. Each polygon through it determines two incident edges, whose join recovers the polygon. Hence $3f_2\le\sum_v\binom{d_v}{2}\le6\sum_v d_v=12f_1$. This gives $F\le C N$ in this case (\texttt{SixFlags.six\_of\_local\_degrees}).
+There is also a direct proof when each edge lies in at most $13$ polygons and each four-face has at most $13$ facets (\texttt{SixFlags.six\_of\_local\_degrees}). In the relevant figures $d_v\le13$ at every vertex, so $3f_2\le\sum_v\binom{d_v}{2}\le6\sum_v d_v=12f_1$.
 
 \smallskip\textbf{Programs.} Small exact programs test the identities and inequalities of Sections~\ref{s:five}, \ref{s:count} and \ref{s:seven} on $46$ polytopes of dimension five to seven, the degree test on two further examples with maximum degrees $13$ and $14$, Lemma~\ref{l:inject} by computing ranks for $15$ five-polytopes, the finite combinatorics and the constants of Section~\ref{s:cells}, and Lemmas~\ref{l:degree}, \ref{l:matrix} and \ref{l:positive} on the $140$ vertex links of $12$ five-polytopes. They are tests of the text and not part of the proofs.
 
 \smallskip\textbf{Open.} We do not know whether \eqref{e:question} holds in any dimension $d\ge7$. For $d=7$ it would be enough to bound $f_{23}$ by a constant times $N$. The argument for dimension six starts from the inequality $f_{03}\le4f_{02}$, which compares two counts that already contain a vertex. We have no replacement for it in dimension seven.
 
-\smallskip\textbf{Revisions.} Version 2 lowered the constant in Theorem~\ref{t:six} from $10^{21}$ to $10^{17}$ and added Appendix~\ref{s:elementary}. Version 3 completes the Lean proof of Theorem~\ref{t:five} and recovers $10^{17}$ in the conditional proof of Theorem~\ref{t:six}.
+\smallskip\textbf{Revisions.} Version 2 lowered the constant in Theorem~\ref{t:six} from $10^{21}$ to $10^{17}$ and added Appendix~\ref{s:elementary}. Version 3 completed the Lean proof of Theorem~\ref{t:five} and recovered $10^{17}$ in the conditional proof of Theorem~\ref{t:six}. Version 4 proves Theorem~\ref{t:polygons} in Lean and discharges the hypothesis in Theorem~\ref{t:six}.
 
 \section*{Contributions and use of AI}
 
-The mathematics was found and written by AI systems run by Mack Grenfell. GPT-6.3 Astra, working in Codex, found the theorems and their proofs, including the shorter count and the argument of Appendix~\ref{s:elementary}, wrote the first drafts and wrote the Lean files. Claude Opus 5.6 merged the drafts into this paper, derived the proofs again line by line, worked out the explicit constant in dimension six and wrote the test programs. In version 2 it also reduced the number of moves in Section~\ref{s:distance} from five to four, and it rebuilt the Lean files and checked that the formal statements say what this paper says. A separate session of Claude Opus 5.6 read version 1 of the proof in dimension six and found no gap. For version 3 Codex extended the Lean proofs, revised the verification notes and ran the checks, including a separate AI review. No person has checked the proofs. The paper has not been peer reviewed.
+The mathematics was found and written by AI systems run by Mack Grenfell. GPT-6.3 Astra, working in Codex, found the theorems and their proofs, including the shorter count and the argument of Appendix~\ref{s:elementary}, wrote the first drafts and wrote the Lean files. Claude Opus 5.6 merged the drafts into this paper, derived the proofs again line by line, worked out the explicit constant in dimension six and wrote the test programs. In version 2 it also reduced the number of moves in Section~\ref{s:distance} from five to four, and it rebuilt the Lean files and checked that the formal statements say what this paper says. A separate session of Claude Opus 5.6 read version 1 of the proof in dimension six and found no gap. For version 3 Codex extended the Lean proofs, revised the verification notes and ran the checks, including a separate AI review. For version 4 Codex developed and formalised the proof with polygon centres and revised these notes. A separate Codex session checked the argument. No person has checked the proofs. The paper has not been peer reviewed.
 
 \appendix
 \section{Theorem 3 without the hard Lefschetz theorem}\label{s:elementary}

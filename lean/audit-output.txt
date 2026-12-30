@@ -356,11 +356,19 @@ def SixFlags.FivePolygons : Prop :=
   (∀ (i : I), h (v i) = 1) →
     ∃ p a, ∀ (x : Kalai.Exposed.Face v), Kalai.Exposed.rank (Kalai.Exposed.lift p) (a x) = Kalai.Exposed.rank v x
 SixFlags.Cubic.configuration_iff : SixFlags.Cubic.ConfigurationBound ↔ SixFlags.FivePolygons
-SixFlags.six_of_five_polygons : SixFlags.FivePolygons →
-  ∀ {V : Type} [inst : NormedAddCommGroup V] [inst_1 : NormedSpace ℝ V] [FiniteDimensional ℝ V] {P : Set V},
-    (∃ W, P = (convexHull ℝ) ↑W) →
-      Module.finrank ℝ ↥(affineSpan ℝ P).direction = 6 →
-        Nat.card (Kalai.Hull.ProperFlags P 6) ≤ 10 ^ 17 * Kalai.Hull.ordinaryCount P
+@SixFlags.polygon_inequality : SixFlags.PolygonInequality
+@SixFlags.five_polygons : SixFlags.FivePolygons
+@SixFlags.selected_polygons : ∀ {V : Type} [inst : NormedAddCommGroup V] [inst_1 : NormedSpace ℝ V]
+  [FiniteDimensional ℝ V] {P : Set V},
+  (∃ W, P = (convexHull ℝ) ↑W) →
+    Module.finrank ℝ ↥(affineSpan ℝ P).direction = 5 →
+      ∀ (U : Finset { s // SixFlags.faceRank s = 3 }),
+        U.card ≤ 4 * Nat.card { a // SixFlags.faceRank a = 2 ∧ ∃ p ∈ U, a ≤ ↑p }
+@SixFlags.six_of_five_polygons : ∀ {V : Type} [inst : NormedAddCommGroup V] [inst_1 : NormedSpace ℝ V]
+  [FiniteDimensional ℝ V] {P : Set V},
+  (∃ W, P = (convexHull ℝ) ↑W) →
+    Module.finrank ℝ ↥(affineSpan ℝ P).direction = 6 →
+      Nat.card (Kalai.Hull.ProperFlags P 6) ≤ 10 ^ 17 * Kalai.Hull.ordinaryCount P
 def SixFlags.LocalDegrees : {V : Type} → [inst : NormedAddCommGroup V] → [NormedSpace ℝ V] → Set V → Prop :=
 fun {V} [NormedAddCommGroup V] [NormedSpace ℝ V] P =>
   (∀ (e : Kalai.Hull.Faces P), SixFlags.faceRank e = 2 → Nat.card { t // SixFlags.faceRank t = 3 ∧ e ≤ t } ≤ 13) ∧
@@ -392,6 +400,16 @@ fun {V} [NormedAddCommGroup V] [NormedSpace ℝ V] P =>
 'SixFlags.Cubic.coordinate_model' depends on axioms: [propext, Classical.choice, Quot.sound]
 'SixFlags.Cubic.configuration_of_five_polygons' depends on axioms: [propext, Classical.choice, Quot.sound]
 'SixFlags.Cubic.configuration_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixFlags.Trace.Shell.represent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixFlags.Chambers.valid_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixFlags.Chambers.coarse_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixFlags.Chambers.Valid.strict_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixFlags.Chambers.Valid.step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixFlags.Chambers.Valid.link' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixFlags.Spokes.count_of_geometry' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixFlags.polygon_inequality' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixFlags.five_polygons' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixFlags.selected_polygons' depends on axioms: [propext, Classical.choice, Quot.sound]
 'SixFlags.six_of_five_polygons' depends on axioms: [propext, Classical.choice, Quot.sound]
 'SixFlags.degree_figure' depends on axioms: [propext, Classical.choice, Quot.sound]
 'SixFlags.shadow_of_degrees' depends on axioms: [propext, Classical.choice, Quot.sound]

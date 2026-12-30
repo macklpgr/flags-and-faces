@@ -12,7 +12,7 @@ This was known for d ≤ 4. The paper proves it for d = 5 and d = 6.
 
 **The question stays open for every d ≥ 7.** There the paper proves weaker bounds:
 
-- d = 7: F = O(N^(4/3)). Up to a constant factor F is the number of incident pairs of a polygon and a three-dimensional face.
+- d = 7: F = O(N^(4/3)). Up to a constant factor F is the number of incident pairs of a polygon and a three-dimensional face. The [follow-up paper](https://github.com/macklpgr/seven-sixths-flags) improves the exponent to 7/6.
 - every fixed d ≥ 3: F = O(N^c) with an explicit c < 2, for example 28/19 for d = 8 and 3/2 for d = 9. The number of faces of one middle dimension can take the place of N.
 - a similar bound, with a larger exponent below 2, for finite graded lattices of rank at least 4 in which every interval of rank two has exactly two inner elements.
 
@@ -22,7 +22,9 @@ Earlier work: Andriy Bondarenko and Daria Poliakova ([arXiv:2612.40105](https://
 
 The paper: [PDF](paper/main.pdf), [source](paper/main.tex).
 
-**Version 1.2.0.** Lean now proves both five-dimensional bounds. It also recovers the paper’s constant 10¹⁷ in dimension six, **assuming f₂ ≤ 4f₁ for every real five-polytope**. That inequality remains the missing step in Lean.
+**Version 1.3.0.** Lean proves the polygon inequality for every set of polygons. This completes the proof of F ≤ 10¹⁷·N for every real six-polytope.
+
+**Version 1.2.0.** Lean proved both five-dimensional flag bounds and reduced the six-dimensional theorem to the all-polygons case of the inequality.
 
 **Version 1.1.0.** The paper lowered the six-dimensional constant from 10²¹ to 10¹⁷ and added the elementary proof in Appendix A. The first Lean proof in dimension six had the same hypothesis and used a larger constant.
 
@@ -32,13 +34,19 @@ The paper: [PDF](paper/main.pdf), [source](paper/main.tex).
 |---|---|
 | d = 5, F ≤ 432f₂ | `Barany.five_intrinsic` |
 | d = 5, F < 204N | [`Barany.five_sharp`](lean/Five/Sharp.lean) |
-| d = 5, any set U of polygons, \|U\| ≤ 4\|∂U\| | `SixFlags.subset_intrinsic` assumes `SixFlags.CubicSurjectivity` |
-| d = 6, F ≤ 10¹⁷N | `SixFlags.six_of_five_polygons` assumes f₂ ≤ 4f₁ in dimension five |
+| d = 5, any set U of polygons, \|U\| ≤ 4\|∂U\| | [`SixFlags.selected_polygons`](lean/Six/SelectedPolygons.lean) |
+| d = 6, F ≤ 10¹⁷N | [`SixFlags.six_of_five_polygons`](lean/Six/Polygons.lean) |
 | d = 6 with both local degrees ≤ 13 | [`SixFlags.six_of_local_degrees`](lean/Six/Degrees.lean) gives F ≤ 10¹⁷N directly |
 | One middle face number (Theorem 5) | `Barany.single_rank_intrinsic`, `Barany.sign_power` |
 | Lattices (Theorem 6) and the polytope consequence | `Wider.power`, `Barany.subquadratic` |
 
 The manifold corollary and the dimension-seven estimate in this paper are proved in the text only.
+
+### The polygon inequality
+
+The Lean proof joins a new centre of each polygon to all its vertices. On an m-gon this gives m triangles and m spokes. Each old edge supplies four parameters, and each spoke supplies one. [The equations on the triangles](lean/Six/Spokes.lean) can take arbitrary prescribed values. To prove this, [a trace pairing](lean/Six/Trace.lean) represents the balanced tensors, [the vertex calculation](lean/Six/Index.lean) controls the kernel on the original vertex links, and [the centre calculation](lean/Six/Assembly.lean) makes the remaining contributions vanish.
+
+For a family U extend the prescribed values by zero on all other triangles. Only the distinct edges ∂U and the spokes of U occur in the selected equations. Each polygon gives one independent way to vary its spoke parameters without changing the values. With s spokes, rank and nullity give s + |U| ≤ s + 4|∂U|. Taking all polygons gives [`SixFlags.five_polygons`](lean/Six/Polygons.lean).
 
 ### Dimension six
 
@@ -48,11 +56,9 @@ The statements concern finite convex hulls of affine dimension six in finite-dim
 
 The four-move argument now gives the factor 10¹⁷. At a marked edge it suffices to test the figures at its two ends and the facets through it. Three consequences use no global five-dimensional inequality.
 
-- `SixFlags.six_residual` gives F ≤ 10¹⁷ B, where B = max(N, f₂ + ⌈[f₀₃ − 4f₀₂]₊/6⌉, f₃ + ⌈[f₂₅ − 4f₃₅]₊/6⌉). Here fᵢⱼ counts incident pairs of faces of dimensions i and j. The missing inequality applied to vertex figures and dually would give B = N.
+- `SixFlags.six_residual` gives F ≤ 10¹⁷ B, where B = max(N, f₂ + ⌈[f₀₃ − 4f₀₂]₊/6⌉, f₃ + ⌈[f₂₅ − 4f₃₅]₊/6⌉). Here fᵢⱼ counts incident pairs of faces of dimensions i and j. The polygon inequality applied to vertex figures and dually gives B = N.
 - `SixFlags.six_intrinsic` gives F ≤ 144f₂₃ for every real six-polytope.
 - If each edge belongs to at most 13 polygons and each four-face has at most 13 three-faces, Lean proves the two incidence estimates directly.
-
-For a chosen family U of polygons of a five-polytope, ∂U counts each incident edge once. [The subset proof](lean/Six/Subset.lean) cancels diagonals and bounds the number of polygons using only those edges. It requires solutions of the cubic coefficient equations. The existence of such solutions remains unverified. The paper gives two proofs of the polygon inequality, in Section 3 and Appendix A.
 
 ### Building
 
@@ -64,7 +70,7 @@ lake exe cache get
 ./build.sh
 ```
 
-The [build](lean/build-log.txt) compiled all 78 project modules in import order with `lean -j1 -o`. The separate [kernel replay](lean/replay.log) with `leanchecker` covered the same 78 modules. [Audit.lean](lean/Audit.lean) prints the definitions, theorem statements and axiom dependencies. All 101 [axiom reports](lean/audit-output.txt) use only `propext`, `Classical.choice` and `Quot.sound`. An axiom report does not remove the hypotheses in the printed statement.
+The [build](lean/build-log.txt) compiled all 111 project modules in import order with `lean -j1 -o`. The separate [kernel replay](lean/replay.log) with `leanchecker` covered the same 111 modules. [Audit.lean](lean/Audit.lean) prints the definitions, theorem statements and axiom dependencies. All 111 [axiom reports](lean/audit-output.txt) use only `propext`, `Classical.choice` and `Quot.sound`. An axiom report does not remove the hypotheses in the printed statement.
 
 ## Tests
 
@@ -82,6 +88,8 @@ The programs in `check/` test the text of the paper on small cases, in exact ari
 AI systems run by Mack Grenfell did the mathematics and the writing. GPT-6.3 Astra, in Codex, found the theorems and the proofs and wrote the first drafts and the Lean files. Claude Opus 5.6 merged the drafts into this paper, derived the proofs again line by line, worked out the constant in dimension six and wrote the tests. For version 1.1.0 GPT-6.3 Astra found the shorter count and the elementary proof in Appendix A and wrote the new Lean files for dimension six. Claude Opus 5.6 checked and wrote up both, reduced the last step of the paper from five moves to four (the Lean proof then used five), rebuilt the Lean files and checked that the formal statements say what the paper says. A separate session of Claude Opus 5.6 read version 1 of the proof in dimension six and found no gap.
 
 For version 1.2.0 Codex extended the Lean proofs, updated the manuscript and ran the tests. Separate Codex sessions checked the argument and challenged the new statements.
+
+For version 1.3.0 Codex developed and formalised the proof with polygon centres, revised the manuscript and ran the checks. A separate Codex session checked the argument.
 
 No person has checked the proofs, and the paper has not been peer reviewed. If you find a mistake, please open an issue.
 
