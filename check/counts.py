@@ -93,4 +93,18 @@ for P in [simplex(6), cyclic(9, 6), product(cube3, cube3, "cube6"), product(prod
     six(P); six(P.dual())
 for P in [simplex(7), join(cube3, cube3), join(polygon(4), join(polygon(4), simplex(1))), randompoly(7, 11, 1, 2)]:
     seven(P); seven(P.dual())
+# An edge of the join of an interval, an n-gon and another interval
+# has a four-dimensional figure. Verify the cutoff on both sides.
+def degrees(P):
+    L = P.levels
+    return (max(sum(e < t for t in L[2]) for e in L[1]),
+            max(sum(r < d for r in L[3]) for d in L[4]))
+
+for n in (11, 12):
+    P = join(join(S1, polygon(n)), S1)
+    assert P.d == 6
+    lo, hi = degrees(P)
+    assert lo == n + 2 and degrees(P.dual()) == (hi, lo)
+    assert (max(lo, hi) <= 13) == (n == 11)
+    assert P.f(0, 3) <= 4 * P.f(0, 2) and P.f(2, 5) <= 4 * P.f(3, 5)
 print("counts: all passed")

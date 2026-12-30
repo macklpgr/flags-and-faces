@@ -1,10 +1,16 @@
-import Five.Intrinsic
+import Five.Sharp
+import Six.Degrees
 import Wider.Main
 import Rank.Main
 import Six.Final
 import extremal.CheckSix
 #print Barany.PolygonSet
 #check @Barany.five_intrinsic
+#check @Barany.five_sharp
+#print axioms Barany.rank_lift_intrinsic
+#print axioms Barany.Sharp.planar
+#print axioms Barany.Sharp.lattice
+#print axioms Barany.five_sharp
 #print Kalai.Hull.ProperFlags
 #print Kalai.Hull.ordinaryCount
 #check @Barany.five
@@ -101,7 +107,12 @@ the linear bound for every six-polytope, assuming `Cubic.ConfigurationBound`
 #print axioms SixFlags.Local.exactCounts
 #print axioms SixFlags.Local.noDouble
 #print axioms SixFlags.Local.obstruction
+#print SixFlags.Local.Clean
+#check @SixFlags.Local.within_four
+#print axioms SixFlags.Local.inspect
+#print axioms SixFlags.Local.within_four
 #print axioms SixFlags.Local.within_five
+#print axioms SixFlags.Local.local_flag_bound
 #print axioms SixFlags.figure_count
 #print axioms SixFlags.from_five
 #print axioms SixFlags.Fan.columns
@@ -130,3 +141,34 @@ the linear bound for every six-polytope, assuming `Cubic.ConfigurationBound`
 #print axioms SixFlags.six_residual
 #print axioms SixFlags.six_of_counts
 #print axioms SixFlags.six_of_configuration
+
+/-! The ordinary and homogeneous inputs are equivalent. Neither input
+is assumed in the residual or local degree bounds. -/
+#print SixFlags.faceRank
+#print SixFlags.fc
+#print SixFlags.ic
+#print SixFlags.FivePolygons
+#check @SixFlags.faceRank_lift
+#check @SixFlags.Cubic.coordinate_model
+#check @SixFlags.Cubic.configuration_iff
+#check @SixFlags.six_of_five_polygons
+#print SixFlags.LocalDegrees
+#check @SixFlags.six_of_local_degrees
+#check @SixFlags.Fan.subset_of_coeffs
+#check @SixFlags.Fan.subset_of_cubics
+#check @SixFlags.subset_intrinsic
+#print axioms SixFlags.faceRank_lift
+#print axioms SixFlags.fc_lift
+#print axioms SixFlags.five_polygons_of_lattice
+#print axioms SixFlags.Cubic.rank_congr
+#print axioms SixFlags.Cubic.coordinate_model
+#print axioms SixFlags.Cubic.configuration_of_five_polygons
+#print axioms SixFlags.Cubic.configuration_iff
+#print axioms SixFlags.six_of_five_polygons
+#print axioms SixFlags.degree_figure
+#print axioms SixFlags.shadow_of_degrees
+#print axioms SixFlags.six_of_local_degrees
+#print axioms SixFlags.Cubic.Frame.rank_on
+#print axioms SixFlags.Fan.subset_of_coeffs
+#print axioms SixFlags.Fan.subset_of_cubics
+#print axioms SixFlags.subset_intrinsic

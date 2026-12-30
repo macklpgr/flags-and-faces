@@ -94,6 +94,9 @@ def test(P):
     rk = rank(rows, len(tri))
     r = random.Random(1)
     worst = Fraction(0)
+    for U in ([], [Tg[0]], Tg):
+        edges = {e for e in E if any(e < T for T in U)}
+        assert len(U) <= 4 * len(edges)
     for _ in range(200):
         U = r.sample(Tg, r.randint(1, len(Tg)))
         worst = max(worst, Fraction(len(U), sum(1 for e in E if any(e < T for T in U))))

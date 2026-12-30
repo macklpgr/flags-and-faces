@@ -22,39 +22,41 @@ Earlier work: Andriy Bondarenko and Daria Poliakova ([arXiv:2612.40105](https://
 
 The paper: [PDF](paper/main.pdf), [source](paper/main.tex).
 
-**Changes in version 1.1.0.** The constant in dimension six went down from 10²¹ to 10¹⁷ through a shorter proof, an elementary proof of the inequality for five-polytopes was added, so that dimension six no longer depends on Karu's theorem, and Lean now checks the theorem in dimension six assuming the inequality f₂ ≤ 4·f₁ for five-polytopes, with a larger constant.
+**Version 1.2.0.** Lean now proves both five-dimensional bounds. It also recovers the paper’s constant 10¹⁷ in dimension six, **assuming f₂ ≤ 4f₁ for every real five-polytope**. That inequality remains the missing step in Lean.
 
-## What is checked by computer, and what is not
+**Version 1.1.0.** The paper lowered the six-dimensional constant from 10²¹ to 10¹⁷ and added the elementary proof in Appendix A. The first Lean proof in dimension six had the same hypothesis and used a larger constant.
 
-| statement | Lean |
+## What Lean checks
+
+| Statement | Verification |
 |---|---|
-| d = 5, F ≤ 432·f₂ | yes: `Barany.five_intrinsic` |
-| d = 5, F < 204·N, and the version for manifolds | no |
-| polygons and edges of five-polytopes | no |
-| **d = 6**, F ≤ 10¹⁷·N | **no**. Lean proves F ≤ 8.98·10¹⁸·N assuming f₂ ≤ 4·f₁ for five-polytopes, see below |
-| d = 7 | no |
-| every d, by one middle face number (Theorem 5) | yes: `Barany.single_rank_intrinsic`, `Barany.sign_power` |
-| lattices (Theorem 6) and the consequence for polytopes | yes: `Wider.power`, `Barany.subquadratic` |
+| d = 5, F ≤ 432f₂ | `Barany.five_intrinsic` |
+| d = 5, F < 204N | [`Barany.five_sharp`](lean/Five/Sharp.lean) |
+| d = 5, any set U of polygons, \|U\| ≤ 4\|∂U\| | `SixFlags.subset_intrinsic` assumes `SixFlags.CubicSurjectivity` |
+| d = 6, F ≤ 10¹⁷N | `SixFlags.six_of_five_polygons` assumes f₂ ≤ 4f₁ in dimension five |
+| d = 6 with both local degrees ≤ 13 | [`SixFlags.six_of_local_degrees`](lean/Six/Degrees.lean) gives F ≤ 10¹⁷N directly |
+| One middle face number (Theorem 5) | `Barany.single_rank_intrinsic`, `Barany.sign_power` |
+| Lattices (Theorem 6) and the polytope consequence | `Wider.power`, `Barany.subquadratic` |
 
-### Dimension six in Lean
+The manifold corollary and the dimension-seven estimate in this paper are proved in the text only.
 
-**Lean checks the theorem in dimension six for real six-polytopes assuming the inequality for five-polytopes, with the constant 8.98·10¹⁸.** The paper's sharper constant 10¹⁷ and the inequality for five-polytopes itself are proved on paper only, the inequality twice: with Karu's theorem and in Appendix A. So dimension six is not fully verified in Lean.
+### Dimension six
 
-The main statement is `SixFlags.six_of_configuration`. Here a polytope is the convex hull of a finite set of points of affine dimension six in a finite-dimensional real normed space, F counts chains of its nonempty proper convex extreme subsets of dimensions 0, …, 5, and N counts its nonempty convex extreme subsets.
+The statements concern finite convex hulls of affine dimension six in finite-dimensional real normed spaces. F counts flags of nonempty proper faces, one in each dimension from 0 through 5. N counts all nonempty faces, including the whole hull.
 
-- **Assumed:** `SixFlags.Cubic.ConfigurationBound`, which says f₂ ≤ 4·f₁ for every five-polytope. This is the case of the paper's inequality |U| ≤ 4·|∂U| in which U is the set of all polygons. In Lean it is stated for finitely many vectors that span a real space of dimension six, lie on an affine hyperplane h = 1 and are all exposed: the exposed subsets whose span has dimension 3 (the polygons) number at most four times those whose span has dimension 2 (the edges). There is no other assumption.
-- **Proved:** F ≤ 8,978,450,801,040,000,000·N for every six-polytope.
+[`SixFlags.Cubic.configuration_iff`](lean/Six/Homogeneous.lean) identifies the hypothesis of `SixFlags.six_of_configuration` with the ordinary hull inequality `SixFlags.FivePolygons`. The lift sends each point p to (p,1). The linear rank of each lifted nonempty face is one greater than its affine dimension. The proof also goes back from height-one configurations to hulls. It allows redundant generators and hulls in a larger ambient space.
 
-Two statements need no assumption at all:
+The four-move argument now gives the factor 10¹⁷. At a marked edge it suffices to test the figures at its two ends and the facets through it. Three consequences use no global five-dimensional inequality.
 
-- `SixFlags.six_residual`: F ≤ C·B with the same C and B = max(N, f₂ + ⌈[f₀₃ − 4f₀₂]₊/6⌉, f₃ + ⌈[f₂₅ − 4f₃₅]₊/6⌉). The inequality for five-polytopes, applied to vertex figures and to facets, makes B = N.
-- `SixFlags.six_intrinsic`: F ≤ 144·f₂₃, where f₂₃ is the number of pairs of a polygon and a three-dimensional face containing it.
+- `SixFlags.six_residual` gives F ≤ 10¹⁷ B, where B = max(N, f₂ + ⌈[f₀₃ − 4f₀₂]₊/6⌉, f₃ + ⌈[f₂₅ − 4f₃₅]₊/6⌉). Here fᵢⱼ counts incident pairs of faces of dimensions i and j. The missing inequality applied to vertex figures and dually would give B = N.
+- `SixFlags.six_intrinsic` gives F ≤ 144f₂₃ for every real six-polytope.
+- If each edge belongs to at most 13 polygons and each four-face has at most 13 three-faces, Lean proves the two incidence estimates directly.
 
-Everything else is derived in Lean from the actual face lattice: Euler's formula for its intervals, the planar counts, the counts of defects, the form of the exact cells, the local contradiction and the count of moves. The formal proof follows a variant of Sections 4 and 5 of the paper. It counts the defects of a cell differently and uses five moves instead of four, which explains the larger constant.
+For a chosen family U of polygons of a five-polytope, ∂U counts each incident edge once. [The subset proof](lean/Six/Subset.lean) cancels diagonals and bounds the number of polygons using only those edges. It requires solutions of the cubic coefficient equations. The existence of such solutions remains unverified. The paper gives two proofs of the polygon inequality, in Section 3 and Appendix A.
 
 ### Building
 
-`lean/` was built from scratch on 28 December 2026 with Lean 4.37.1 and Mathlib v4.37.1, using compiled Mathlib files: each of the 74 modules was compiled with `lean -o` in import order ([log](lean/build-log.txt)), and all 74 were then replayed in Lean's kernel with `leanchecker`, without errors ([log](lean/replay.log)). We did not use `lake build`: on this project it printed many millions of warnings about Mathlib's module system and stopped with a stack overflow. To build it yourself:
+Use Lean 4.37.1 and the pinned Mathlib v4.37.1. To reproduce the release from a fresh checkout, run
 
 ```sh
 cd lean
@@ -62,13 +64,13 @@ lake exe cache get
 ./build.sh
 ```
 
-`Audit.lean` prints the main statements and the axioms behind them. They are `propext`, `Classical.choice` and `Quot.sound`, the standard three ([output](lean/audit-output.txt)).
+The [build](lean/build-log.txt) compiled all 78 project modules in import order with `lean -j1 -o`. The separate [kernel replay](lean/replay.log) with `leanchecker` covered the same 78 modules. [Audit.lean](lean/Audit.lean) prints the definitions, theorem statements and axiom dependencies. All 101 [axiom reports](lean/audit-output.txt) use only `propext`, `Classical.choice` and `Quot.sound`. An axiom report does not remove the hypotheses in the printed statement.
 
 ## Tests
 
 The programs in `check/` test the text of the paper on small cases, in exact arithmetic. They need only Python 3.8 or later and take less than a minute.
 
-- `counts.py`: the identities and inequalities behind the bounds, on 14 polytopes of dimension five, 24 of dimension six and 8 of dimension seven
+- `counts.py`: the identities and inequalities behind the bounds, on 14 polytopes of dimension five, 24 of dimension six and 8 of dimension seven, plus two degree tests at 13 and 14
 - `stress.py`: the linear map in Lemma 9, for five-polytopes, is onto, on 15 examples
 - `cells.py`: the finite combinatorics at the end of the proof in dimension six, and the constants
 - `positivity.py`: the three lemmas of Appendix A, on the 140 vertex links of 12 five-polytopes
@@ -77,7 +79,9 @@ The programs in `check/` test the text of the paper on small cases, in exact ari
 
 ## Who did what
 
-AI systems run by Mack Grenfell did the mathematics and the writing. GPT-6.3 Astra, in Codex, found the theorems and the proofs and wrote the first drafts and the Lean files. Claude Opus 5.6 merged the drafts into this paper, derived the proofs again line by line, worked out the constant in dimension six and wrote the tests. For version 1.1.0 GPT-6.3 Astra found the shorter count and the elementary proof in Appendix A and wrote the new Lean files for dimension six. Claude Opus 5.6 checked and wrote up both, reduced the last step of the paper from five moves to four (the Lean proof keeps five), rebuilt the Lean files and checked that the formal statements say what the paper says. A separate session of Claude Opus 5.6 read version 1 of the proof in dimension six and found no gap.
+AI systems run by Mack Grenfell did the mathematics and the writing. GPT-6.3 Astra, in Codex, found the theorems and the proofs and wrote the first drafts and the Lean files. Claude Opus 5.6 merged the drafts into this paper, derived the proofs again line by line, worked out the constant in dimension six and wrote the tests. For version 1.1.0 GPT-6.3 Astra found the shorter count and the elementary proof in Appendix A and wrote the new Lean files for dimension six. Claude Opus 5.6 checked and wrote up both, reduced the last step of the paper from five moves to four (the Lean proof then used five), rebuilt the Lean files and checked that the formal statements say what the paper says. A separate session of Claude Opus 5.6 read version 1 of the proof in dimension six and found no gap.
+
+For version 1.2.0 Codex extended the Lean proofs, updated the manuscript and ran the tests. Separate Codex sessions checked the argument and challenged the new statements.
 
 No person has checked the proofs, and the paper has not been peer reviewed. If you find a mistake, please open an issue.
 

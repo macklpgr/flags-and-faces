@@ -1,44 +1,24 @@
-Fresh build, 28 December 2026 22:03 UTC, each module compiled in import order with lean -o
 Lean (version 4.37.1, arm64-apple-darwin24.6.0, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)
+Building Six.Pressure
+Building Six.Balance
+Building Six.Inputs
 Building Kalai.Exposed
 Building Kalai.Extremes
 Building Kalai.Finite
 Building Kalai.Diamond
+Building geometry.Corners
 Building Five.Sparse
 Building Kalai.Realization
 Building Kalai.Geometric
 Building Kalai.RealSupport
 Building Five.Mids
 Building Five.Band
-Building geometry.Corners
 Building geometry.Figure
 Building Five.Cuts
 Building Five.Flags
 Building Kalai.Hull
 Building Five.Main
 Building Five.Intrinsic
-Building Kalai.Marking
-Building Kalai.Entropy
-Building Kalai.Weighted
-Building Kalai.Cuts
-Building Kalai.Branch
-Building Kalai.Priced
-Building Kalai.Local
-Building Kalai.PriceWindows
-Building Kalai.Mass
-Building Kalai.PriceMoves
-Building Kalai.CutReverse
-Building Kalai.Fine
-Building Kalai.Pair
-Building Wider.Profile
-Building Wider.Main
-Building Rank.Short
-Building Rank.Local
-Building Rank.Telescope
-Building Rank.Main
-Building Six.Pressure
-Building Six.Balance
-Building Six.Inputs
 Building extremal.SixFlags
 Building extremal.SixTree
 Building extremal.SixRows
@@ -54,263 +34,64 @@ Building Six.Local.SixCount
 Building extremal.Euler
 Building Six.Matching
 Building Six.Zero
+Building Kalai.Marking
+Building Kalai.Entropy
+Building Kalai.Cuts
+Building Kalai.CutReverse
 Building extremal.CellFlags
 Building Six.Exact
 Building extremal.Penalties
 Building extremal.TotalCost
 Building Six.Figures
+Building geometry.Excess
+Building Five.Sharp
 Building Six.Channels
 Building extremal.Triangulate
 Building Six.Local.SixDegree
 Building Six.Local.SixPolygon
 Building Six.Local.SixObstruction
 Building Six.Local.SixReach
+'SixFlags.Local.local_flag_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
 Building Six.Local.SixCombine
+'SixFlags.linear_of_five' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixFlags.six_of_five' depends on axioms: [propext, Classical.choice, Quot.sound]
 Building Six.Polygon
 Building Six.Residual
 Building Six.Exposure
 Building Six.Geometric
-Building geometry.Excess
+Building Six.Homogeneous
+Building Six.Subset
+Building Six.Degrees
+Building Kalai.Weighted
+Building Kalai.Branch
+Building Kalai.Priced
+Building Kalai.Local
+Building Kalai.PriceWindows
+Building Kalai.Mass
+Building Kalai.PriceMoves
+Building Kalai.Fine
+Building Kalai.Pair
+Building Wider.Profile
+Building Wider.Main
+Building Rank.Short
+Building Rank.Local
+Building Rank.Telescope
+Building Rank.Main
 Building Six.Final
 Building extremal.CheckSix
+'SixFlags.figure_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixFlags.flag_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixFlags.six_intrinsic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixFlags.subtree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixFlags.tree_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixFlags.table_long' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixFlags.table_marked' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixFlags.table_incidence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixFlags.table_rows' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixFlags.table_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixFlags.table_euler' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixFlags.table_euler_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixFlags.dual_incidence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixFlags.table_simple' depends on axioms: [propext, Classical.choice, Quot.sound]
 Building Audit
-def Barany.PolygonSet : {V : Type} → [inst : NormedAddCommGroup V] → [NormedSpace ℝ V] → Set V → Type :=
-fun {V} [NormedAddCommGroup V] [NormedSpace ℝ V] P =>
-  { S // S.Nonempty ∧ Convex ℝ S ∧ IsExtreme ℝ P S ∧ Module.finrank ℝ ↥(affineSpan ℝ S).direction = 2 }
-@Barany.five_intrinsic : ∀ {V : Type} [inst : NormedAddCommGroup V] [inst_1 : NormedSpace ℝ V] [FiniteDimensional ℝ V]
-  {P : Set V},
-  (∃ W, P = (convexHull ℝ) ↑W) →
-    Module.finrank ℝ ↥(affineSpan ℝ P).direction = 5 →
-      Nat.card (Kalai.Hull.ProperFlags P 5) ≤ 432 * Nat.card (Barany.PolygonSet P)
-def Kalai.Hull.ProperFlags : {E : Type} → [inst : NormedAddCommGroup E] → [NormedSpace ℝ E] → Set E → ℕ → Type :=
-fun {E} [NormedAddCommGroup E] [NormedSpace ℝ E] P d =>
-  { C //
-    StrictMono C ∧
-      ∀ (i : Fin d),
-        (C i).Nonempty ∧
-          C i ⊂ P ∧ Convex ℝ (C i) ∧ IsExtreme ℝ P (C i) ∧ Module.finrank ℝ ↥(affineSpan ℝ (C i)).direction = ↑i }
-def Kalai.Hull.ordinaryCount : {E : Type} → [inst : NormedAddCommGroup E] → [NormedSpace ℝ E] → Set E → ℕ :=
-fun {E} [NormedAddCommGroup E] [NormedSpace ℝ E] P => Nat.card { S // S.Nonempty ∧ Convex ℝ S ∧ IsExtreme ℝ P S }
-@Barany.five : ∀ {V : Type} [inst : NormedAddCommGroup V] [inst_1 : NormedSpace ℝ V] [FiniteDimensional ℝ V]
-  {P : Set V},
-  (∃ S, P = (convexHull ℝ) ↑S) →
-    (interior P).Nonempty →
-      Module.finrank ℝ V = 5 → Nat.card (Kalai.Hull.ProperFlags P 5) ≤ 432 * Kalai.Hull.ordinaryCount P
-@Barany.polygon_bound : ∀ {L : Type} [inst : Lattice L] [inst_1 : BoundedOrder L] [inst_2 : Fintype L]
-  {g : Kalai.Grading L 6} {E : Type} [inst_3 : AddCommGroup E] [inst_4 : Module ℝ E] [FiniteDimensional ℝ E]
-  (r : g.Realization E), g.flags ≤ 432 * (Barany.polygons g).card
-@Wider.power : ∀ {L : Type u_1} [inst : Lattice L] [inst_1 : BoundedOrder L] [inst_2 : Fintype L] {r : ℕ}
-  (g : Kalai.Grading L r), 4 ≤ r → g.flags ^ (r - 3) ≤ r.factorial ^ (r - 3) * Fintype.card L ^ (2 * r - 7)
-@Barany.subquadratic : ∀ {V : Type} [inst : NormedAddCommGroup V] [inst_1 : NormedSpace ℝ V] [FiniteDimensional ℝ V]
-  {P : Set V} {d : ℕ},
-  (∃ S, P = (convexHull ℝ) ↑S) →
-    (interior P).Nonempty →
-      Module.finrank ℝ V = d →
-        3 ≤ d →
-          Nat.card (Kalai.Hull.ProperFlags P d) ^ (d - 2) ≤
-            (d + 1).factorial ^ (d - 2) * (Kalai.Hull.ordinaryCount P + 1) ^ (2 * d - 5)
-def Barany.RankFaces : {V : Type} → [inst : NormedAddCommGroup V] → [NormedSpace ℝ V] → Set V → ℕ → Type :=
-fun {V} [NormedAddCommGroup V] [NormedSpace ℝ V] P k =>
-  { S // S.Nonempty ∧ Convex ℝ S ∧ IsExtreme ℝ P S ∧ Module.finrank ℝ ↥(affineSpan ℝ S).direction = k }
-def SignBound.A : ℕ → ℕ :=
-fun r => (r - 1) * (r - 2)
-def SignBound.D : ℕ → ℕ → ℕ :=
-fun r x => 2 * x * (r - x) - 2
-def SignBound.scale : ℕ → ℕ :=
-fun r => 4 * r.factorial
-@Barany.single_rank_intrinsic : ∀ {V : Type} [inst : NormedAddCommGroup V] [inst_1 : NormedSpace ℝ V]
-  [FiniteDimensional ℝ V] {d x : ℕ} {P : Set V},
-  (∃ W, P = (convexHull ℝ) ↑W) →
-    Module.finrank ℝ ↥(affineSpan ℝ P).direction = d →
-      2 ≤ x →
-        x + 2 ≤ d + 1 →
-          Nat.card (Kalai.Hull.ProperFlags P d) ^ SignBound.D (d + 1) x ≤
-            SignBound.scale (d + 1) ^ (SignBound.A (d + 1) + SignBound.D (d + 1) x) *
-              Nat.card (Barany.RankFaces P (x - 1)) ^ SignBound.A (d + 1)
-@Barany.sign_power : ∀ {V : Type} [inst : NormedAddCommGroup V] [inst_1 : NormedSpace ℝ V] [FiniteDimensional ℝ V]
-  {P : Set V} {d : ℕ},
-  (∃ W, P = (convexHull ℝ) ↑W) →
-    Module.finrank ℝ ↥(affineSpan ℝ P).direction = d →
-      3 ≤ d →
-        Nat.card (Kalai.Hull.ProperFlags P d) ^ SignBound.D (d + 1) ((d + 1) / 2) ≤
-          SignBound.scale (d + 1) ^ (SignBound.A (d + 1) + SignBound.D (d + 1) ((d + 1) / 2)) *
-            Kalai.Hull.ordinaryCount P ^ SignBound.A (d + 1)
-def SixFlags.Cubic.ConfigurationBound : Prop :=
-∀ {I E : Type} [inst : Fintype I] [inst_1 : AddCommGroup E] [inst_2 : Module ℝ E] [FiniteDimensional ℝ E] (v : I → E)
-  (h : E →ₗ[ℝ] ℝ),
-  (∀ (i : I), h (v i) = 1) →
-    (∀ (i : I), Kalai.Exposed.IsFace v {i}) →
-      Module.finrank ℝ ↥(Submodule.span ℝ (Set.range v)) = 6 →
-        {x | Kalai.Exposed.rank v x = 3}.card ≤ 4 * {x | Kalai.Exposed.rank v x = 2}.card
-def SixFlags.PolygonInequality : Prop :=
-∀ {M : Type} [inst : Lattice M] [inst_1 : BoundedOrder M] [inst_2 : Fintype M] {j : Kalai.Grading M 6} {W : Type}
-  [inst_3 : AddCommGroup W] [inst_4 : Module ℝ W] [FiniteDimensional ℝ W] (a : j.Realization W),
-  SixFlags.countRank j 3 ≤ 4 * SixFlags.countRank j 2
-def SixFlags.countRank : {M : Type} →
-  [inst : Lattice M] → [inst_1 : BoundedOrder M] → [Fintype M] → Kalai.Grading M 6 → ℕ → ℕ :=
-fun {M} [Lattice M] [BoundedOrder M] [Fintype M] j i => {x | j.rk x = i}.card
-def Kalai.Exposed.IsFace : {ι E : Type} → [inst : AddCommGroup E] → [Module ℝ E] → (ι → E) → Set ι → Prop :=
-fun {ι E} [AddCommGroup E] [Module ℝ E] v S => ∃ f, (∀ (i : ι), 0 ≤ f (v i)) ∧ ∀ (i : ι), i ∈ S ↔ f (v i) = 0
-def Kalai.Exposed.rank : {ι E : Type} →
-  [inst : AddCommGroup E] → [inst_1 : Module ℝ E] → (v : ι → E) → Kalai.Exposed.Face v → ℕ :=
-fun {ι E} [AddCommGroup E] [Module ℝ E] v S => Module.finrank ℝ ↥(Kalai.Exposed.space v S)
-@SixFlags.six_of_configuration : ∀ {V : Type} [inst : NormedAddCommGroup V] [inst_1 : NormedSpace ℝ V]
-  [FiniteDimensional ℝ V],
-  SixFlags.Cubic.ConfigurationBound →
-    ∀ {P : Set V},
-      (∃ W, P = (convexHull ℝ) ↑W) →
-        Module.finrank ℝ ↥(affineSpan ℝ P).direction = 6 →
-          Nat.card (Kalai.Hull.ProperFlags P 6) ≤ Six.constant * Kalai.Hull.ordinaryCount P
-@SixFlags.six_of_five : ∀ {V : Type} [inst : NormedAddCommGroup V] [inst_1 : NormedSpace ℝ V] [FiniteDimensional ℝ V],
-  SixFlags.PolygonInequality →
-    ∀ {P : Set V},
-      (∃ W, P = (convexHull ℝ) ↑W) →
-        Module.finrank ℝ ↥(affineSpan ℝ P).direction = 6 →
-          Nat.card (Kalai.Hull.ProperFlags P 6) ≤ Six.constant * Kalai.Hull.ordinaryCount P
-@SixFlags.six_residual : ∀ {V : Type} [inst : NormedAddCommGroup V] [inst_1 : NormedSpace ℝ V] [FiniteDimensional ℝ V]
-  {P : Set V},
-  (∃ W, P = (convexHull ℝ) ↑W) →
-    Module.finrank ℝ ↥(affineSpan ℝ P).direction = 6 →
-      Nat.card (Kalai.Hull.ProperFlags P 6) ≤ Six.constant * SixFlags.geometricBudget P
-def SixFlags.geometricBudget : {V : Type} → [inst : NormedAddCommGroup V] → [NormedSpace ℝ V] → Set V → ℕ :=
-fun {V} [NormedAddCommGroup V] [NormedSpace ℝ V] P =>
-  max (Kalai.Hull.ordinaryCount P)
-    (max (SixFlags.fc P 2 + (SixFlags.ic P 0 3 - 4 * SixFlags.ic P 0 2 + 5) / 6)
-      (SixFlags.fc P 3 + (SixFlags.ic P 2 5 - 4 * SixFlags.ic P 3 5 + 5) / 6))
-@SixFlags.six_of_counts : ∀ {V : Type} [inst : NormedAddCommGroup V] [inst_1 : NormedSpace ℝ V] [FiniteDimensional ℝ V]
-  {P : Set V},
-  (∃ W, P = (convexHull ℝ) ↑W) →
-    Module.finrank ℝ ↥(affineSpan ℝ P).direction = 6 →
-      SixFlags.ic P 0 3 + 6 * SixFlags.fc P 2 ≤ 4 * SixFlags.ic P 0 2 + 6 * Kalai.Hull.ordinaryCount P →
-        SixFlags.ic P 2 5 + 6 * SixFlags.fc P 3 ≤ 4 * SixFlags.ic P 3 5 + 6 * Kalai.Hull.ordinaryCount P →
-          Nat.card (Kalai.Hull.ProperFlags P 6) ≤ Six.constant * Kalai.Hull.ordinaryCount P
-def Six.constant : ℕ :=
-8978450801040000000
-def Kalai.Hull.ordinaryCount : {E : Type} → [inst : NormedAddCommGroup E] → [NormedSpace ℝ E] → Set E → ℕ :=
-fun {E} [NormedAddCommGroup E] [NormedSpace ℝ E] P => Nat.card { S // S.Nonempty ∧ Convex ℝ S ∧ IsExtreme ℝ P S }
-def Kalai.Hull.ProperFlags : {E : Type} → [inst : NormedAddCommGroup E] → [NormedSpace ℝ E] → Set E → ℕ → Type :=
-fun {E} [NormedAddCommGroup E] [NormedSpace ℝ E] P d =>
-  { C //
-    StrictMono C ∧
-      ∀ (i : Fin d),
-        (C i).Nonempty ∧
-          C i ⊂ P ∧ Convex ℝ (C i) ∧ IsExtreme ℝ P (C i) ∧ Module.finrank ℝ ↥(affineSpan ℝ (C i)).direction = ↑i }
-def SixFlags.Incidences : {V : Type} → [inst : NormedAddCommGroup V] → [NormedSpace ℝ V] → Set V → Type :=
-fun {V} [NormedAddCommGroup V] [NormedSpace ℝ V] P => { z // ↑z.1 ⊆ ↑z.2 }
-@SixFlags.six_intrinsic : ∀ {V : Type} [inst : NormedAddCommGroup V] [inst_1 : NormedSpace ℝ V] [FiniteDimensional ℝ V]
-  {P : Set V},
-  (∃ W, P = (convexHull ℝ) ↑W) →
-    Module.finrank ℝ ↥(affineSpan ℝ P).direction = 6 →
-      Nat.card (Kalai.Hull.ProperFlags P 6) ≤ 144 * Nat.card (SixFlags.Incidences P)
-structure SixFlags.Local.Exact {L : Type} [Lattice L] [BoundedOrder L] [Fintype L] (g : Kalai.Grading L 7) (e h : L) :
-  Prop
-number of parameters: 7
-fields:
-  SixFlags.Local.Exact.euler : (SixFlags.Local.slice g e 3 h).card + (SixFlags.Local.slice g e 5 h).card =
-      (SixFlags.Local.slice g e 4 h).card + 2
-  SixFlags.Local.Exact.tri : ∀ z ∈ SixFlags.Local.slice g e 5 h, (SixFlags.Local.slice g e 4 z).card = 3
-  SixFlags.Local.Exact.independent : ∀ r ∈ SixFlags.Local.slice g e 4 h,
-      (Finset.filter (SixFlags.Local.P g) (SixFlags.Local.slice g e 3 r)).card ≤ 1
-  SixFlags.Local.Exact.perfect : ∀ t ∈ SixFlags.Local.slice g e 3 h,
-      ¬SixFlags.Local.P g t → (Finset.filter (SixFlags.Local.Q g) (SixFlags.Local.slice g t 4 h)).card = 1
-  SixFlags.Local.Exact.covered : ∀ z ∈ SixFlags.Local.slice g e 5 h,
-      (Finset.filter (SixFlags.Local.P g) (SixFlags.Local.slice g e 3 z)).Nonempty ∨ SixFlags.Local.cut g e z
-  SixFlags.Local.Exact.opposite : ∀ t ∈ SixFlags.Local.slice g e 3 h,
-      SixFlags.Local.P g t → ∃ z ∈ SixFlags.Local.slice g t 5 h, SixFlags.Local.cut g e z
-constructor:
-  SixFlags.Local.Exact.mk {L : Type} [Lattice L] [BoundedOrder L] [Fintype L] {g : Kalai.Grading L 7} {e h : L}
-    (euler :
-      (SixFlags.Local.slice g e 3 h).card + (SixFlags.Local.slice g e 5 h).card =
-        (SixFlags.Local.slice g e 4 h).card + 2)
-    (tri : ∀ z ∈ SixFlags.Local.slice g e 5 h, (SixFlags.Local.slice g e 4 z).card = 3)
-    (independent :
-      ∀ r ∈ SixFlags.Local.slice g e 4 h, (Finset.filter (SixFlags.Local.P g) (SixFlags.Local.slice g e 3 r)).card ≤ 1)
-    (perfect :
-      ∀ t ∈ SixFlags.Local.slice g e 3 h,
-        ¬SixFlags.Local.P g t → (Finset.filter (SixFlags.Local.Q g) (SixFlags.Local.slice g t 4 h)).card = 1)
-    (covered :
-      ∀ z ∈ SixFlags.Local.slice g e 5 h,
-        (Finset.filter (SixFlags.Local.P g) (SixFlags.Local.slice g e 3 z)).Nonempty ∨ SixFlags.Local.cut g e z)
-    (opposite :
-      ∀ t ∈ SixFlags.Local.slice g e 3 h,
-        SixFlags.Local.P g t → ∃ z ∈ SixFlags.Local.slice g t 5 h, SixFlags.Local.cut g e z) :
-    SixFlags.Local.Exact g e h
-def SixFlags.Local.need : {L : Type} →
-  [inst : Lattice L] → [inst_1 : BoundedOrder L] → [Fintype L] → Kalai.Grading L 7 → ℕ :=
-fun {L} [Lattice L] [BoundedOrder L] [Fintype L] g =>
-  (SixFlags.polyTable g).faces.card + ((SixFlags.polyTable g).H - 4 * (SixFlags.polyTable g).L + 5) / 6
-def SixFlags.Local.budget : {L : Type} →
-  [inst : Lattice L] → [inst_1 : BoundedOrder L] → [Fintype L] → Kalai.Grading L 7 → ℕ :=
-fun {L} [Lattice L] [BoundedOrder L] [Fintype L] g =>
-  max (Fintype.card L - 1) (max (SixFlags.Local.need g) (SixFlags.Local.need g.dual))
-@SixFlags.Local.residual : ∀ {L : Type} [inst : Lattice L] [inst_1 : BoundedOrder L] [inst_2 : Fintype L]
-  {g : Kalai.Grading L 7} {E : Type} [inst_3 : AddCommGroup E] [inst_4 : Module ℝ E] [FiniteDimensional ℝ E]
-  (r : g.Realization E), g.flags ≤ Six.constant * SixFlags.Local.budget g
-def SixFlags.PolygonInequality : Prop :=
-∀ {M : Type} [inst : Lattice M] [inst_1 : BoundedOrder M] [inst_2 : Fintype M] {j : Kalai.Grading M 6} {W : Type}
-  [inst_3 : AddCommGroup W] [inst_4 : Module ℝ W] [FiniteDimensional ℝ W] (a : j.Realization W),
-  SixFlags.countRank j 3 ≤ 4 * SixFlags.countRank j 2
-@SixFlags.six_of_five : ∀ {V : Type} [inst : NormedAddCommGroup V] [inst_1 : NormedSpace ℝ V] [FiniteDimensional ℝ V],
-  SixFlags.PolygonInequality →
-    ∀ {P : Set V},
-      (∃ W, P = (convexHull ℝ) ↑W) →
-        Module.finrank ℝ ↥(affineSpan ℝ P).direction = 6 →
-          Nat.card (Kalai.Hull.ProperFlags P 6) ≤ Six.constant * Kalai.Hull.ordinaryCount P
-def SixFlags.CubicSurjectivity : Prop :=
-∀ {L : Type} [inst : Lattice L] [inst_1 : BoundedOrder L] [inst_2 : Fintype L] {g : Kalai.Grading L 6} {W : Type}
-  [inst_3 : AddCommGroup W] [inst_4 : Module ℝ W] [FiniteDimensional ℝ W] (r : g.Realization W),
-  (SixFlags.Fan.frame g).coeffs r
-def SixFlags.Cubic.Frame.coeffs : {L : Type} →
-  [inst : Lattice L] →
-    [inst_1 : BoundedOrder L] →
-      {g : Kalai.Grading L 6} →
-        {E : Type} →
-          [inst_2 : AddCommGroup E] → [inst_3 : Module ℝ E] → SixFlags.Cubic.Frame g → g.Realization E → Prop :=
-fun {L} [Lattice L] [BoundedOrder L] {g} {E} [AddCommGroup E] [Module ℝ E] s r =>
-  ∀ (w : s.T → ℝ),
-    ∃ u l,
-      (∀ (x : L), g.rk x = 1 → (u x) (SixFlags.Cubic.point r x) = 0) ∧
-        (∀ (a : s.I),
-            (l a) (SixFlags.Cubic.point r (s.a a)) + (u (s.a a)) (SixFlags.Cubic.point r (s.b a)) = 0 ∧
-              (l a) (SixFlags.Cubic.point r (s.b a)) + (u (s.b a)) (SixFlags.Cubic.point r (s.a a)) = 0) ∧
-          ∀ (t : s.T),
-            (l (s.e t)) (SixFlags.Cubic.point r (s.k t)) + (l (s.f t)) (SixFlags.Cubic.point r (s.i t)) +
-                (l (s.d t)) (SixFlags.Cubic.point r (s.j t)) =
-              w t
-SixFlags.six_of_cubics : SixFlags.CubicSurjectivity →
-  ∀ {V : Type} [inst : NormedAddCommGroup V] [inst_1 : NormedSpace ℝ V] [FiniteDimensional ℝ V] {P : Set V},
-    (∃ W, P = (convexHull ℝ) ↑W) →
-      Module.finrank ℝ ↥(affineSpan ℝ P).direction = 6 →
-        Nat.card (Kalai.Hull.ProperFlags P 6) ≤ 8978450801040000000 * Kalai.Hull.ordinaryCount P
-def SixFlags.Cubic.ConfigurationBound : Prop :=
-∀ {I E : Type} [inst : Fintype I] [inst_1 : AddCommGroup E] [inst_2 : Module ℝ E] [FiniteDimensional ℝ E] (v : I → E)
-  (h : E →ₗ[ℝ] ℝ),
-  (∀ (i : I), h (v i) = 1) →
-    (∀ (i : I), Kalai.Exposed.IsFace v {i}) →
-      Module.finrank ℝ ↥(Submodule.span ℝ (Set.range v)) = 6 →
-        {x | Kalai.Exposed.rank v x = 3}.card ≤ 4 * {x | Kalai.Exposed.rank v x = 2}.card
-def SixFlags.geometricBudget : {V : Type} → [inst : NormedAddCommGroup V] → [NormedSpace ℝ V] → Set V → ℕ :=
-fun {V} [NormedAddCommGroup V] [NormedSpace ℝ V] P =>
-  max (Kalai.Hull.ordinaryCount P)
-    (max (SixFlags.fc P 2 + (SixFlags.ic P 0 3 - 4 * SixFlags.ic P 0 2 + 5) / 6)
-      (SixFlags.fc P 3 + (SixFlags.ic P 2 5 - 4 * SixFlags.ic P 3 5 + 5) / 6))
-@SixFlags.six_residual : ∀ {V : Type} [inst : NormedAddCommGroup V] [inst_1 : NormedSpace ℝ V] [FiniteDimensional ℝ V]
-  {P : Set V},
-  (∃ W, P = (convexHull ℝ) ↑W) →
-    Module.finrank ℝ ↥(affineSpan ℝ P).direction = 6 →
-      Nat.card (Kalai.Hull.ProperFlags P 6) ≤ Six.constant * SixFlags.geometricBudget P
-@SixFlags.six_of_counts : ∀ {V : Type} [inst : NormedAddCommGroup V] [inst_1 : NormedSpace ℝ V] [FiniteDimensional ℝ V]
-  {P : Set V},
-  (∃ W, P = (convexHull ℝ) ↑W) →
-    Module.finrank ℝ ↥(affineSpan ℝ P).direction = 6 →
-      SixFlags.ic P 0 3 + 6 * SixFlags.fc P 2 ≤ 4 * SixFlags.ic P 0 2 + 6 * Kalai.Hull.ordinaryCount P →
-        SixFlags.ic P 2 5 + 6 * SixFlags.fc P 3 ≤ 4 * SixFlags.ic P 3 5 + 6 * Kalai.Hull.ordinaryCount P →
-          Nat.card (Kalai.Hull.ProperFlags P 6) ≤ Six.constant * Kalai.Hull.ordinaryCount P
-@SixFlags.six_of_configuration : ∀ {V : Type} [inst : NormedAddCommGroup V] [inst_1 : NormedSpace ℝ V]
-  [FiniteDimensional ℝ V],
-  SixFlags.Cubic.ConfigurationBound →
-    ∀ {P : Set V},
-      (∃ W, P = (convexHull ℝ) ↑W) →
-        Module.finrank ℝ ↥(affineSpan ℝ P).direction = 6 →
-          Nat.card (Kalai.Hull.ProperFlags P 6) ≤ Six.constant * Kalai.Hull.ordinaryCount P
-Build passed: 74 modules
+Compiled 78 modules
